@@ -24,11 +24,11 @@ test('Help (Urdu): Urdu text, the page mirrors, the pictures stay as drawn', asy
   await expect(page.locator('[data-help-picture]')).toHaveCount(4);
 });
 
-test('the FAQ: eight closed questions; a click, Enter and Space each open one', async ({ page }) => {
+test('the FAQ: nine closed questions; a click, Enter and Space each open one', async ({ page }) => {
   await page.goto('/en/faq');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frequently asked questions');
   const items = page.locator('[data-faq-item]');
-  await expect(items).toHaveCount(8);
+  await expect(items).toHaveCount(9);
   await expect(page.locator('details[open]')).toHaveCount(0);
 
   await page.locator('[data-faq-item="free"] summary').click();

@@ -18,7 +18,8 @@
     "mapLink": "Learning map",
     "progressLink": "My progress",
     "helpLink": "Help",
-    "faqLink": "Questions and answers"
+    "faqLink": "Questions and answers",
+    "contactLink": "Contact"
   },
   "theme": {
     "label": "Theme",
@@ -544,6 +545,30 @@
     "mistakeA": "Open the topic and press Report a problem. Tell us what is wrong. Thank you.",
     "trackQ": "Do you track me?",
     "trackA": "No ads. We do not sell your data. We do not ask who you are.",
+    "homeLink": "Back to Home",
+    "contactQ": "How can I contact you?",
+    "contactA": "Use the Contact page. Write your message. Add an email only if you want an answer.",
+    "contactLink": "Open Contact"
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "Tell us what you think, or ask a question.",
+    "messageLabel": "Your message",
+    "messageHelp": "Please do not send passwords or private details.",
+    "emailLabel": "Your email",
+    "optional": "(optional)",
+    "emailHelp": "Only if you want an answer. We use it only to reply.",
+    "send": "Send",
+    "sending": "Sending…",
+    "thanks": "Thank you. We will read it.",
+    "summaryTitle": "Please fix these before sending:",
+    "messageRequired": "Write a message first.",
+    "messageTooLong": "The message is too long. Use {max} characters or fewer.",
+    "emailInvalid": "That email address does not look right. Check it or leave it empty.",
+    "limited": "Too many messages from this device. Wait a few minutes and try again.",
+    "failed": "The message was not sent. Your text is still here. Try again.",
+    "counter": "{n} of {max} characters",
+    "honeypotLabel": "Leave this field empty",
     "homeLink": "Back to Home"
   }
 }

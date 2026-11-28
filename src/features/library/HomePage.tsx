@@ -65,6 +65,9 @@ export function HomePage({ catalog }: { catalog: Catalog }) {
         <Link href={treeHref(locale, 'faq')} className="inline-flex min-h-11 items-center text-link underline" data-faq-link="">
           {t('faqLink')}
         </Link>
+        <Link href={treeHref(locale, 'contact')} className="inline-flex min-h-11 items-center text-link underline" data-contact-link="">
+          {t('contactLink')}
+        </Link>
       </p>
       <section className="flex flex-col gap-3" aria-labelledby="home-categories">
         <h2 id="home-categories" className="m-0 text-2xl font-semibold">

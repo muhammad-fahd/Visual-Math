@@ -211,6 +211,12 @@ Static pictures (Epic 3 goal): `static2D` in `src/features/scene/static2d.tsx` d
 - `/{locale}/help` and `/{locale}/faq` are static content pages in `features/help`: plain server components from messages (`help.*`, `faq.*`), no catalog, no storage, no network. They are listed in `PAGES` of `scripts/check-static-routes.mjs`. Add a page of this kind by adding its component, its route, its messages in both languages and its entry in `PAGES`.
 - Wording follows the voice rules: `tests/unit/help.test.ts` fails on an exclamation mark or an English sentence over 12 words, on a message that exists in one language only, on the words "cookie", "contact" or "privacy" (until 6.4 and 6.5 build those pages), and on a quoted button name that is no longer the real label. The pictures are inline SVG with theme tokens, `aria-hidden`, and never carry meaning the text lacks.
 
+### Contact form (Story 6.4, FR-12.2, AD-28)
+
+- `POST /api/contact` is limited first (`contact`, 3 per 10 minutes), reads a strict body, answers a filled honeypot or a fill time under 3 seconds with a quiet 204 and stores and sends nothing, cleans the text with `lib/contact`, stores through `contact_save`, and only then mails. The message is always stored before any mail; a mail failure (missing variable, Resend down, timeout) only leaves `emailed` false and never changes the answer.
+- `server/mail` is the only code that talks to Resend. It never throws, makes no request when a variable is missing, never puts visitor text in the subject or the recipient, and sets Reply-To only to an address that passed `checkEmail` (no line breaks, so no header injection). The body is plain text.
+- A form validates a field when it is left, except when focus moves to the submit button (a message appearing there would push the button away between press and release and lose the click); the summary at the top appears only after a submit attempt.
+
 ## Rules checked by later stories
 - Math is rendered only through `renderMath`; `dangerouslySetInnerHTML` only in `MathHtml` (AD-14).
 

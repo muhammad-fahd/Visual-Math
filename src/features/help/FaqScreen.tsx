@@ -15,6 +15,7 @@ const QUESTIONS: readonly { id: string; link?: { key: string; to: string } }[] =
   { id: 'keyboard', link: { key: 'helpLink', to: 'help' } },
   { id: 'flat' },
   { id: 'mistake' },
+  { id: 'contact', link: { key: 'contactLink', to: 'contact' } },
   { id: 'track' },
 ];
 

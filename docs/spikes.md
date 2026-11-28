@@ -10,6 +10,7 @@ Run 2026-11-26 for Story 1.1 on Windows, Node 26.4, Next.js 16.4.6. Throwaway co
 | 4 | Static topic pages with next-intl root params | **PASS** | Story 1.3 |
 | 5 | Noto Nastaliq Urdu subset against 150 KB | **Decided: regular 400 only, 124 KB (Story 1.2 shipped it)** | none |
 | 6 | Supabase TOTP, `aal2` on admin routes | **pending owner**; Story 1.4 is built behind the `AdminAuth` port and tested with fakes | Verify before the admin goes live |
+| 7 | Contact form mail: Resend account, EU region, sender domain, three variables, migration 0008 | **pending owner**; Story 6.4 stores every message and sends no mail until the variables are set | Before launch |
 
 Other pending owner steps (Vercel key scoping, a preview Supabase project, Urdu category names, running migrations 0001 to 0003) are in `docs/environments.md`.
 
@@ -91,3 +92,14 @@ Needs the same Supabase project as spike 2.
 3. Confirm a server route can read the level from the verified JWT claims (`aal` claim).
 
 Story 1.4 shipped before this ran (owner decision 2026-11-26). The code to check is `src/server/admin/supabase-adapters.ts`: `getClaims()` must return `aal`, `email` and `sub`; `mfa.enroll`, `mfa.challengeAndVerify` and `auth.admin.mfa.deleteFactor` must behave as used. Also run the migration on the project (`supabase/migrations/0001_admin_and_audit.sql`), insert your user into `admin_user`, and sign in end to end. Also prove the takeover case: with only the password (aal1) and one verified factor, call `mfa.enroll` and `mfa.challengeAndVerify` for a second factor directly against the Auth API. Supabase must refuse, or the session must stay aal1. If it grants aal2, the admin is not safe until that is closed. Set the JWT expiry short (about 1 hour) in the dashboard. Record pass or fail. If the `aal` claim is not available server-side as assumed, Story 1.4 must check factors through the Auth API instead.
+
+## 7. Contact form mail (pending owner)
+
+Story 6.4 stores every contact message in `contact_message` and emails the owner through Resend (AD-28). Without the three variables below it still stores the message and sends nothing, so nothing is lost while this is pending.
+
+1. Run migration `supabase/migrations/0008_contact_message.sql` on the Supabase project (with 0001 to 0007).
+2. Create a Resend account. AD-28 records that the documented EU sending region is Ireland (eu-west-1) and that Resend's documents do not confirm where account data and logs are kept: do the data-processing and residency check before launch (NFR-2.6).
+3. Add a product subdomain as the sender domain in Resend and set its SPF, DKIM and DMARC records at the registrar.
+4. In Vercel (production and preview), set the server-only variables `RESEND_API_KEY`, `MAIL_FROM` (for example `Visual Math <contact@mail.example.com>`, an address on the verified domain) and `CONTACT_TO` (the owner's inbox). None is prefixed `NEXT_PUBLIC_`; `.env.example` lists them.
+5. Send one message from the live Contact page and confirm it arrives with the visitor's address as Reply-To, and that `emailed` is true on its row.
+6. The daily job of Epic 7 must call `contact_purge()` (handled messages are kept 12 months, AD-17); the admin list of messages is Story 7.6.

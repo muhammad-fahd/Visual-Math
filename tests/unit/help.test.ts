@@ -64,13 +64,13 @@ describe('the Help page', () => {
 });
 
 describe('the FAQ page', () => {
-  it('has one h1 and eight questions, each a closed disclosure with a summary (FR-12.5)', () => {
+  it('has one h1 and nine questions, each a closed disclosure with a summary (FR-12.5)', () => {
     const out = html('en', FaqScreen);
     expect(out.match(/<h1/g)).toHaveLength(1);
-    expect(out.match(/<details/g)).toHaveLength(8);
-    expect(out.match(/<summary/g)).toHaveLength(8);
+    expect(out.match(/<details/g)).toHaveLength(9);
+    expect(out.match(/<summary/g)).toHaveLength(9);
     expect(out).not.toMatch(/<details[^>]*\sopen/);
-    expect([...out.matchAll(/data-faq-item="(\w+)"/g)].map((m) => m[1])).toEqual(['free', 'account', 'progress', 'urdu', 'keyboard', 'flat', 'mistake', 'track']);
+    expect([...out.matchAll(/data-faq-item="(\w+)"/g)].map((m) => m[1])).toEqual(['free', 'account', 'progress', 'urdu', 'keyboard', 'flat', 'mistake', 'contact', 'track']);
   });
   it('answers the common questions in short, true words', () => {
     const out = html('en', FaqScreen);
@@ -81,8 +81,9 @@ describe('the FAQ page', () => {
     const out = html('en', FaqScreen);
     expect(out).toContain('href="/en/progress"');
     expect(out).toContain('href="/en/help"');
+    expect(out).toContain('href="/en/contact"');
     expect(out).toContain('href="/en"');
-    for (const p of ['progress', 'help']) expect(existsSync(`src/app/[locale]/${p}/page.tsx`)).toBe(true);
+    for (const p of ['progress', 'help', 'contact']) expect(existsSync(`src/app/[locale]/${p}/page.tsx`)).toBe(true);
   });
   it('in Urdu the page is Urdu and links keep the language', () => {
     const out = html('ur', FaqScreen);
@@ -118,10 +119,9 @@ describe('the words', () => {
       expect(value, key).toMatch(/[؀-ۿ]/);
     }
   });
-  it('makes no claim the product does not keep: no "no cookies", no page that does not exist', () => {
+  it('makes no claim the product does not keep: no "no cookies", no page that does not exist (About and Privacy come in Story 6.5)', () => {
     const text = JSON.stringify([en.help, en.faq]).toLowerCase();
     expect(text).not.toContain('cookie');
-    expect(text).not.toContain('contact');
     expect(text).not.toContain('privacy');
   });
 });
