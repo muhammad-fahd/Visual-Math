@@ -194,6 +194,12 @@ Static pictures (Epic 3 goal): `static2D` in `src/features/scene/static2d.tsx` d
 - `surface3d@1` is its own scene type. `lib/surface` is pure: it samples z = f(x, y) on a grid (6 to 32 cells), leaves holes where f is not a number, clamps z to the axes box and counts both, and builds a `SpaceModel`; the `space3d` renderers draw it, so `Space3D.tsx` stays the only file that imports three.
 - The expression has two variables, `x` and `y`, through `program.fn2`; the topic's parameters are the rest. It is data and never evaluated as code. The probe's slopes use `slopeAt` of `lib/graph` (central difference, no slope at a corner or a jump).
 
+## Progress on the device (FR-5.1 to 5.4, Story 6.1, AD-18)
+
+- One key, `vm.progress.v1`, read and written only by `features/progress`. `read.ts` checks the whole value by hand (no zod in the browser): any bad part, a `last` that names no topic, an id over 200 characters or more than 5000 topics discards all of it. Topic ids are kept in a `Map` and written with `Object.fromEntries`, so `__proto__` is data.
+- `store.ts` is the only writer: `markViewed` keeps the first `viewedAt` and updates `lastStep` and `last`; `clearProgress` deletes the key. Blocked or full storage is ignored. The same tab is told with the `vm-progress` window event. Story 6.5's "Save my progress on this device" switch goes in front of `markViewed`.
+- A topic is viewed on the first interaction with the scene (pointer or key in the picture, the wheel when the picture has focus or Ctrl is held, any parameter change) or when the visitor reaches the last step; an address with `?step=` does not count. Nothing in this feature calls the network; `tests/e2e/progress.spec.ts` records requests to prove it.
+
 ## Rules checked by later stories
 - Math is rendered only through `renderMath`; `dangerouslySetInnerHTML` only in `MathHtml` (AD-14).
 

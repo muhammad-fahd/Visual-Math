@@ -146,7 +146,7 @@ test('Urdu: right to left, Urdu names, and the same topic however the word is ty
 });
 
 test('a result opens the topic address, and the viewed mark shows for a viewed topic', async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('vm.progress.v1', JSON.stringify({ v: 1, topics: { 'geo-cone-volume': { viewedAt: '2026-11-28T00:00:00Z' } }, last: 'geo-cone-volume' })));
+  await page.addInitScript(() => window.localStorage.setItem('vm.progress.v1', JSON.stringify({ v: 1, topics: { 'geo-cone-volume': { viewedAt: '2026-11-28T00:00:00Z', lastStep: 0 } }, last: 'geo-cone-volume' })));
   await page.goto('/en/dev/search?q=cone');
   await expect(page.locator('[data-result="geo-cone-volume"] [data-viewed]')).toHaveText(/Viewed/);
   await expect(page.locator('[data-result="geo-cone-section"] [data-viewed]')).toHaveCount(0);

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ParamSpec } from '../../lib/params';
 import { mergeUrlState, parseUrlState } from '../../lib/params/url';
 import { sceneAtStep } from '../../lib/params/steps';
+import { useViewedTracker } from '../progress';
 import type { Topic } from '../../lib/topic-schema';
 import type { Camera } from '../../scenes/frame';
 import { viewerFor, type ViewerStep } from '../scene';
@@ -52,6 +53,9 @@ export function TopicPage({ topic, hrefs, names, previous, next, prerequisites, 
   const last = Math.max(0, topic.steps.length - 1);
   const index = position.id === topic.id ? Math.min(Math.max(0, position.index), last) : 0;
   const setIndex = (i: number) => setPosition({ id: topic.id, index: i });
+  // The topic counts as viewed on the visitor's first interaction with the scene or on reaching the last step (FR-5.1).
+  const tracker = useViewedTracker(topic.id);
+  const indexNow = useRef(0);
   const [resetSeq, setResetSeq] = useState(0);
   const [restore, setRestore] = useState<{ seq: number; params: Record<string, number> } | undefined>(undefined);
   const [changed, setChanged] = useState<Record<string, number>>({});
@@ -83,7 +87,21 @@ export function TopicPage({ topic, hrefs, names, previous, next, prerequisites, 
     return () => clearTimeout(timer);
   }, [index, changed]);
 
-  const onChanged = useCallback((next: Record<string, number>) => setChanged(next), []);
+  indexNow.current = index;
+  const onChanged = useCallback(
+    (next: Record<string, number>) => {
+      setChanged(next);
+      if (Object.keys(next).length > 0) tracker.interacted(indexNow.current);
+    },
+    [tracker],
+  );
+  // A step the visitor chose (Back, Next, the list), not one an address opened.
+  const goTo = (i: number) => {
+    setIndex(i);
+    tracker.stepped(i, last > 0 && i >= last);
+  };
+  // A pointer or key in the picture, or the wheel while it has focus or Ctrl is held (a plain wheel scrolls the page).
+  const touchedPicture = () => tracker.interacted(indexNow.current);
 
   // Reset all (FR-2.5): the sliders, the example, the camera and the toggles go back to the start, and the page to step 1.
   const resetAll = () => {
@@ -123,7 +141,7 @@ export function TopicPage({ topic, hrefs, names, previous, next, prerequisites, 
   const stepBar =
     stepViews.length > 0 ? (
       <>
-        <StepBar steps={stepViews} index={index} onIndex={setIndex} terms={terms} />
+        <StepBar steps={stepViews} index={index} onIndex={goTo} terms={terms} />
         {resetButton}
       </>
     ) : (
@@ -145,7 +163,17 @@ export function TopicPage({ topic, hrefs, names, previous, next, prerequisites, 
           className="order-1 max-lg:sticky max-lg:top-0 max-lg:z-10 max-lg:max-h-[var(--vm-space-scene-ratio-phone)] max-lg:overflow-y-auto max-lg:bg-bg lg:order-none lg:sticky lg:top-4 lg:self-start [@media(max-height:40rem)]:static [@media(max-height:40rem)]:max-h-none [@media(max-width:22.5rem)]:static [@media(max-width:22.5rem)]:max-h-none"
           data-testid="scene-block"
         >
-          {parts.picture}
+          <div
+            onPointerDownCapture={touchedPicture}
+            onKeyDownCapture={(e) => {
+              if (e.key !== 'Tab' && e.key !== 'Shift' && e.key !== 'Escape') touchedPicture();
+            }}
+            onWheelCapture={(e) => {
+              if (e.ctrlKey || e.currentTarget.contains(document.activeElement)) touchedPicture();
+            }}
+          >
+            {parts.picture}
+          </div>
         </div>
       </div>
       <div className="contents lg:col-span-1 lg:flex lg:flex-col lg:gap-6">

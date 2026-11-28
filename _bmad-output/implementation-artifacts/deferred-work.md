@@ -382,3 +382,6 @@
 - source_spec: epic-4 code review (three reviewers, 2026-11-28)
   summary: Duplication across SpaceViewer, MatrixViewer and SurfaceViewer (Loading, trim, Picture, extras, parts assembly) and trim copies in graph/build.ts and graph/complex.ts; a topic parameter named x or y would be shadowed by `program.fn2` and no upload check refuses it; dev harness keys are inconsistent (tangentTopic next to vectors)
   evidence: src/features/scene/*Viewer.tsx, src/lib/params/scope.ts
+- source_spec: spec-6-1-viewed-marks.md
+  summary: No visual check yet of the Clear progress question (both languages, phone); the Clear button is mounted only on a dev harness page until Story 6.2; marking uses the first scene interaction, so the "Got it" hint banner and the Reset view button count as interactions; the document tests read topic-format.md with LF only and were fixed to ignore a Windows checkout's CRLF, other tests that match on newlines may break the same way
+  evidence: src/features/topic/TopicPage.tsx (touchedPicture), src/app/[locale]/dev/progress/page.tsx, tests/unit/topic-format-doc.test.ts, tests/unit/topic-schema.test.ts

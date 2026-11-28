@@ -469,5 +469,12 @@
     "slopeNone": "There is no slope here (a corner or a jump).",
     "probeMissing": "The probe point is where the expression has no value, so it is left out.",
     "probeClamped": "The probe is higher or lower than the box, so its mark is drawn at the top or bottom of the box; the height given is the real one."
+  },
+  "progress": {
+    "clear": "Clear progress",
+    "clearAsk": "Clear the topics you have viewed on this device? This cannot be undone.",
+    "clearConfirm": "Clear",
+    "keep": "Keep",
+    "cleared": "Your progress on this device is cleared."
   }
 }
