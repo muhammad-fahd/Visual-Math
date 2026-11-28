@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 12:30
-last_updated: 11-28-2026 22:30
+last_updated: 11-28-2026 23:30
 project: Visual Math
 project_key: NOKEY
 tracking_system: file-system
@@ -80,14 +80,14 @@ development_status:
   5-5-learning-map-s: done
   epic-5-retrospective: done
 
-  epic-6: in-progress
-  6-1-viewed-marks-on-the-device: review
-  6-2-my-progress-page: review
-  6-3-help-page-and-faq: review
-  6-4-contact-form: review
-  6-5-about-privacy-terms-and-the-storage-notice: review
-  6-6-plans-page-free-for-now-s: review
-  epic-6-retrospective: optional
+  epic-6: done
+  6-1-viewed-marks-on-the-device: done
+  6-2-my-progress-page: done
+  6-3-help-page-and-faq: done
+  6-4-contact-form: done
+  6-5-about-privacy-terms-and-the-storage-notice: done
+  6-6-plans-page-free-for-now-s: done
+  epic-6-retrospective: done
 
   epic-7: backlog
   7-1-upload-and-validation: backlog
@@ -468,3 +468,46 @@ action_items:
     owner: "dev"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-11-28.md"
+  - id: "epic-6-retro-item-47-decide-home-link-set-remove-the-loose-he"
+    epic: 6
+    action: "Decide Home link set: remove the loose Help, FAQ, Contact and My progress
+      links now that the footer carries them (keep Start, search, map) and give the
+      footer the same width and left edge as the page content"
+    owner: "Fahd"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-11-28.md"
+  - id: "epic-6-retro-item-48-extract-the-shared-form-code-of-contactf"
+    epic: 6
+    action: "Extract the shared form code of ContactForm and WaitlistForm (error summary
+      with links, honeypot, status line, fill wait, field markup) into features/forms
+      before another form copies it"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-11-28.md"
+  - id: "epic-6-retro-item-49-epic-7-acceptance-lines-daily-job-calls"
+    epic: 6
+    action: "Epic 7 acceptance lines: daily job calls contact_purge and a waitlist
+      purge; unhandled contact messages get an upper bound and the Privacy text says
+      it; Story 7.6 marks messages handled, shows emailed, and removes a waitlist
+      address through waitlist_remove"
+    owner: "Fahd"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-11-28.md"
+  - id: "epic-6-retro-item-50-before-launch-run-the-owner-steps-of-doc"
+    epic: 6
+    action: "Before launch run the owner steps of docs/spikes.md sections 7, 8 and
+      9: migrations 0008 and 0009, Resend account sender domain and data residency,
+      legal review of Privacy Terms About and the waiting-list consent, STORAGE_NOTICE
+      decision, native read of all Epic 6 Urdu"
+    owner: "Fahd"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-11-28.md"
+  - id: "epic-6-retro-item-51-write-into-the-story-process-list-and-te"
+    epic: 6
+    action: "Write into the story process: list and test every non-interaction path
+      that can fire a first-interaction or on-load trigger; a form must not let a
+      real sender be dropped when the server drops spam quietly; put deferred blur
+      and the minimum wait in docs/coding-standard.md Process"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-11-28.md"
