@@ -61,6 +61,8 @@ export function TopicPage({ topic, hrefs, names, previous, next, prerequisites, 
   const [changed, setChanged] = useState<Record<string, number>>({});
   const [resetSaid, setResetSaid] = useState('');
   const placeRead = useRef(false);
+  // The slider values the address named: they come back through `onChanged` as touched, but the visitor did not choose them.
+  const restored = useRef<Record<string, number>>({});
 
   const terms = useMemo(() => Object.fromEntries((topic.terms ?? []).map((term) => [term.id, loc(term.term, locale)])), [topic.terms, locale]);
   const specs = useMemo<ParamSpec[]>(() => topic.parameters.map((p) => ({ id: p.id, min: p.min, max: p.max, step: p.step, default: p.default, kind: p.kind })), [topic.parameters]);
@@ -72,7 +74,10 @@ export function TopicPage({ topic, hrefs, names, previous, next, prerequisites, 
   useEffect(() => {
     const place = parseUrlState(specs, topic.steps.length, window.location.search);
     if (place.step !== null) setPosition({ id: topic.id, index: place.step });
-    if (Object.keys(place.params).length > 0) setRestore({ seq: 1, params: { ...place.params } });
+    if (Object.keys(place.params).length > 0) {
+      restored.current = { ...place.params };
+      setRestore({ seq: 1, params: { ...place.params } });
+    }
     placeRead.current = true;
   }, []);
 
@@ -91,7 +96,8 @@ export function TopicPage({ topic, hrefs, names, previous, next, prerequisites, 
   const onChanged = useCallback(
     (next: Record<string, number>) => {
       setChanged(next);
-      if (Object.keys(next).length > 0) tracker.interacted(indexNow.current);
+      // Only a value the visitor changed counts, not one the address opened with (a shared link is not a view).
+      if (Object.entries(next).some(([id, value]) => restored.current[id] !== value)) tracker.interacted(indexNow.current);
     },
     [tracker],
   );

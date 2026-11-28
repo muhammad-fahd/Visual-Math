@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { checkEmail, checkMessage, cleanMessage, MESSAGE_MAX, messageLength, type ContactLocale } from '../../lib/contact';
+import { checkEmail, checkMessage, cleanMessage, FILL_MIN_MS, MESSAGE_MAX, messageLength, RAW_MESSAGE_MAX, type ContactLocale } from '../../lib/contact';
 import { useDeferredBlur } from '../forms/useDeferredBlur';
 
 // The contact form (Story 6.4, FR-12.2). A message and an optional email. Checked when a field is left and when the form is
@@ -19,7 +19,8 @@ const button = 'inline-flex min-h-11 items-center justify-center rounded-md bord
 
 function problems(message: string, email: string): Errors {
   const out: Errors = {};
-  const m = checkMessage(cleanMessage(message));
+  // What is counted, checked and stored is the same cleaned text; text too long to be cleaned at all is too long.
+  const m = Array.from(message).length > RAW_MESSAGE_MAX ? 'too-long' : checkMessage(cleanMessage(message));
   if (m === 'required') out.message = 'messageRequired';
   else if (m === 'too-long') out.message = 'messageTooLong';
   if (!checkEmail(email).ok) out.email = 'emailInvalid';
@@ -46,7 +47,7 @@ export function ContactForm() {
     openedAt.current = Date.now();
   }, []);
 
-  const count = messageLength(message);
+  const count = messageLength(cleanMessage(message));
   const listed = summaryShown ? (['message', 'email'] as const).filter((f) => errors[f]) : [];
 
   // Leaving a field checks it. A check caused by a press waits until the press ends: a message appearing or going away under the
@@ -75,6 +76,10 @@ export function ContactForm() {
     }
     setStatus({ kind: 'sending' });
     try {
+      // A form sent faster than a person fills it is quietly dropped by the server (a bot learns nothing); so a real visitor who is
+      // quick (a pasted message) waits out the minimum here instead of being thanked and lost.
+      const wait = FILL_MIN_MS + 100 - (Date.now() - openedAt.current);
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

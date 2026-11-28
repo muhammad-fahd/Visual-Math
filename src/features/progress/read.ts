@@ -7,6 +7,7 @@ export const PROGRESS_KEY = 'vm.progress.v1';
 /** Limits on what a stored value may hold: a hostile or damaged value past them is discarded, never trimmed. */
 export const MAX_TOPICS = 5000;
 export const MAX_ID_LENGTH = 200;
+export const MAX_STEP = 1000;
 
 export interface ProgressEntry {
   /** An ISO time. */
@@ -41,7 +42,7 @@ export function parseProgress(raw: string | null): Progress | null {
     if (id.length === 0 || id.length > MAX_ID_LENGTH || !isRecord(entry)) return null;
     const { viewedAt, lastStep } = entry;
     if (typeof viewedAt !== 'string' || viewedAt.length === 0 || viewedAt.length > 64) return null;
-    if (typeof lastStep !== 'number' || !Number.isInteger(lastStep) || lastStep < 0 || lastStep > 1000) return null;
+    if (typeof lastStep !== 'number' || !Number.isInteger(lastStep) || lastStep < 0 || lastStep > MAX_STEP) return null;
     topics.set(id, { viewedAt, lastStep });
   }
   const last = value.last;

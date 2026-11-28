@@ -21,6 +21,7 @@ export function noticeShown(setting: NoticeSetting, country: string | null | und
   if (setting.mode === 'all') return true;
   if (setting.mode === 'none') return false;
   const code = (country ?? '').trim();
-  if (!CODE.test(code)) return true; // no country, or one that is not a code: show it
+  // No country, one that is not a code, or a placeholder the host uses for "unknown" (XX) or "Tor" (T1): show it.
+  if (!CODE.test(code) || code.toUpperCase() === 'XX' || code.toUpperCase() === 'T1') return true;
   return setting.countries.has(code.toUpperCase());
 }

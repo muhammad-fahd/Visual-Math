@@ -147,6 +147,47 @@ test('blocked storage: the page works and nothing is shown to the visitor', asyn
   expect(errors).toEqual([]);
 });
 
+test('a plain wheel over the picture scrolls the page and marks nothing; Ctrl+wheel (a zoom) or a wheel while the picture has focus marks it', async ({ page }) => {
+  await open(page);
+  const picture = page.locator('[data-scene-frame]').first();
+  const box = (await picture.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 120);
+  await page.waitForTimeout(300);
+  expect(await stored(page)).toBeNull();
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -120);
+  await page.keyboard.up('Control');
+  await expect.poll(() => progress(page)).not.toBeNull();
+});
+
+test('a wheel while the picture has focus marks it', async ({ page }) => {
+  await open(page);
+  const picture = page.locator('[data-scene-frame] [tabindex="0"]').first();
+  await picture.focus();
+  const box = (await picture.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 120);
+  await expect.poll(() => progress(page)).not.toBeNull();
+});
+
+test('Escape in the picture marks nothing', async ({ page }) => {
+  await open(page);
+  await page.locator('[data-scene-frame] [tabindex="0"]').first().focus();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  expect(await stored(page)).toBeNull();
+});
+
+test('an address that carries slider values is not a view; changing one afterwards is', async ({ page }) => {
+  await open(page, '&p.a=2&p.b=1');
+  await expect(page.locator('#param-a')).toHaveValue('2');
+  await page.waitForTimeout(400);
+  expect(await stored(page)).toBeNull();
+  await slide(page, 'a', 3);
+  await expect.poll(() => progress(page)).not.toBeNull();
+});
+
 const SEED = JSON.stringify({ v: 1, topics: { 'geo-cone-volume': { viewedAt: '2026-11-28T00:00:00.000Z', lastStep: 1 }, 'alg-solve-steps': { viewedAt: '2026-11-28T00:00:00.000Z', lastStep: 0 } }, last: 'alg-solve-steps' });
 
 test('Clear progress asks first; Keep and Escape leave the key; Clear confirmed deletes it and says so', async ({ page }) => {
@@ -297,6 +338,9 @@ test('Clear progress on the page shows the empty state and deletes the key', asy
   await page.getByTestId('clear-confirm').click();
   await expect(state(page)).toHaveAttribute('data-progress-state', 'empty');
   expect(await stored(page)).toBeNull();
+  // Clear unmounted the list and its button: the page says so itself and puts focus on what is left.
+  await expect(page.getByTestId('progress-cleared')).toHaveText('Your progress on this device is cleared.');
+  await expect(state(page)).toBeFocused();
 });
 
 test('a corrupt stored value reads as nothing viewed and the page works', async ({ page }) => {
@@ -337,7 +381,12 @@ test('Urdu: the page is Urdu and mirrors, the bars stay left to right', async ({
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('میری پیش رفت');
   await expect(page.getByTestId('progress-summary')).toContainText('11');
   await expect(page.locator('[data-continue-link]')).toHaveAttribute('href', '/ur/topic/geo-cone-volume?step=2');
-  await expect(page.locator('[role="progressbar"]').first()).toHaveAttribute('dir', 'ltr');
+  const bar = page.locator('[role="progressbar"]').first();
+  await expect(bar).not.toHaveAttribute('dir', 'ltr');
+  // The fill starts at the reading start: in Urdu that is the right edge.
+  const barBox = (await bar.boundingBox())!;
+  const fillBox = (await bar.locator('div').first().boundingBox())!;
+  expect(Math.abs(fillBox.x + fillBox.width - (barBox.x + barBox.width))).toBeLessThan(4);
 });
 
 test('on a phone with viewed topics nothing overflows sideways', async ({ page }) => {

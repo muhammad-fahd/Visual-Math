@@ -62,11 +62,11 @@ beforeEach(() => {
 
 describe('a message that is stored and mailed', () => {
   it('is 204 with no body and no cache; stores the cleaned text, the address and the language; mails it; marks it emailed', async () => {
-    const res = await send({ ...good, message: '  Hello‮ there\n friend ' });
+    const res = await send({ ...good, message: '  Hello‮ there\n\n\n friend ' });
     expect(res.status).toBe(204);
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.text()).toBe('');
-    expect(state.saved).toEqual([{ email: 'ali@example.com', message: 'Hello there friend', locale: 'en' }]);
+    expect(state.saved).toEqual([{ email: 'ali@example.com', message: 'Hello there\n\nfriend', locale: 'en' }]);
     expect(state.mailed).toEqual(state.saved);
     expect(state.marked).toEqual([7]);
   });

@@ -42,8 +42,10 @@ export async function sendMail(input: MailInput, env: MailEnv = process.env as M
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: 'no-store',
     });
+    if (!res.ok) console.error(JSON.stringify({ level: 'error', event: 'mail.failed', status: res.status }));
     return res.ok;
-  } catch {
+  } catch (error) {
+    console.error(JSON.stringify({ level: 'error', event: 'mail.failed', error: error instanceof Error ? error.name : 'unknown' }));
     return false;
   }
 }

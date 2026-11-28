@@ -88,3 +88,11 @@ describe('GET /api/notice', () => {
     expect(Object.keys(body)).toEqual(['show']);
   });
 });
+
+describe('review fixes: a placeholder country, locales, mail failures', () => {
+  it('a country of XX (unknown) or T1 (Tor) is no country: the notice shows in country mode', () => {
+    const list = parseNoticeSetting('DE,FR');
+    for (const c of ['XX', 'xx', 'T1', 't1', ' XX ']) expect(noticeShown(list, c), c).toBe(true);
+    expect(noticeShown(list, 'US')).toBe(false);
+  });
+});

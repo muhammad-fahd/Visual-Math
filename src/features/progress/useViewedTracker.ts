@@ -14,14 +14,12 @@ export function useViewedTracker(topicId: string) {
       /** The first interaction with the scene (a pointer, a key, a slider, a drag). */
       interacted(step: number) {
         if (marked.current === topicId) return;
-        marked.current = topicId;
-        markViewed(topicId, step);
+        if (markViewed(topicId, step)) marked.current = topicId; // not while progress is off or storage is blocked
       },
       /** The visitor moved to `step`; `atLast` is true on the last of several steps. */
       stepped(step: number, atLast: boolean) {
         if (marked.current !== topicId && !atLast) return;
-        marked.current = topicId;
-        markViewed(topicId, step);
+        if (markViewed(topicId, step)) marked.current = topicId;
       },
     }),
     [topicId],

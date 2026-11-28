@@ -182,3 +182,23 @@ describe('migration 0008 on a real Postgres with Supabase roles', () => {
     expect(left).toEqual(['new handled', 'old open']);
   });
 });
+
+describe('mail failures are logged without a secret, an address or the body', () => {
+  it('a refused request and a network error each log one line with the status or the error name only', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await sendMail({ to: 'owner@example.com', subject: 's', text: 'private words', replyTo: 'ali@example.com' }, ENV, fetcher(() => new Response('bad key re_test_key', { status: 403 })) as unknown as typeof fetch);
+    await sendMail({ to: 'owner@example.com', subject: 's', text: 'private words' }, ENV, (async () => { throw new TypeError('fetch failed for owner@example.com'); }) as unknown as typeof fetch);
+    const lines = spy.mock.calls.map((c) => String(c[0]));
+    spy.mockRestore();
+    expect(lines).toHaveLength(2);
+    expect(JSON.parse(lines[0]!)).toEqual({ level: 'error', event: 'mail.failed', status: 403 });
+    expect(JSON.parse(lines[1]!)).toEqual({ level: 'error', event: 'mail.failed', error: 'TypeError' });
+    for (const line of lines) for (const secret of ['re_test_key', 'owner@example.com', 'ali@example.com', 'private words']) expect(line).not.toContain(secret);
+  });
+  it('a request that works logs nothing', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await sendMail({ to: 'owner@example.com', subject: 's', text: 't' }, ENV, fetcher() as unknown as typeof fetch);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+});

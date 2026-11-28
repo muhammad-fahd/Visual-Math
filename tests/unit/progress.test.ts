@@ -204,3 +204,35 @@ describe('ClearProgress', () => {
   it('says its words in Urdu', () => expect(html('ur')).toContain(ur.progress.clear));
   it('every new word exists in both languages', () => expect(Object.keys(ur.progress).sort()).toEqual(Object.keys(en.progress).sort()));
 });
+
+describe('review fixes: the limit, the boolean, the order', () => {
+  it('at the limit of topics the one viewed longest ago makes room, so the value stays valid', () => {
+    const topics = Object.fromEntries(Array.from({ length: 5000 }, (_, i) => [`t${i}`, { viewedAt: `2026-01-01T00:00:${String(i % 60).padStart(2, '0')}.${String(i).padStart(4, '0')}Z`, lastStep: 0 }]));
+    const full = parseProgress(JSON.stringify({ v: 1, topics, last: 't0' }))!;
+    expect(full.topics.size).toBe(5000);
+    const oldest = [...full.topics].sort((a, b) => (a[1].viewedAt < b[1].viewedAt ? -1 : 1))[0]![0];
+    const next = withViewed(full, 'brand-new', 1, new Date('2026-11-28T00:00:00.000Z'));
+    expect(next.topics.size).toBe(5000);
+    expect(next.topics.has('brand-new')).toBe(true);
+    expect(next.topics.has(oldest)).toBe(false);
+    expect(parseProgress(serializeProgress(next))).not.toBeNull();
+    // A topic already there is updated, nothing is evicted.
+    const again = withViewed(full, 't5', 2, new Date('2026-11-28T00:00:00.000Z'));
+    expect(again.topics.size).toBe(5000);
+    expect(again.topics.has(oldest)).toBe(true);
+  });
+  it('markViewed says whether it wrote: true when written, false when off, blocked, or the id is not storable', () => {
+    const s = fakeStorage();
+    install(s);
+    expect(markViewed('a', 0, new Date(T))).toBe(true);
+    expect(markViewed('', 0)).toBe(false);
+    expect(markViewed('x'.repeat(201), 0)).toBe(false);
+    s.data.set('vm.progress.off', '1');
+    expect(markViewed('b', 0)).toBe(false);
+    s.data.delete('vm.progress.off');
+    s.setItem = () => {
+      throw new Error('quota');
+    };
+    expect(markViewed('c', 0)).toBe(false);
+  });
+});

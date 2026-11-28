@@ -1,12 +1,12 @@
-import { PROGRESS_KEY, parseProgress, serializeProgress, type Progress } from './read';
-import { isProgressOff } from './setting';
+import { MAX_ID_LENGTH, MAX_STEP, MAX_TOPICS, PROGRESS_KEY, parseProgress, serializeProgress, type Progress } from './read';
+import { PROGRESS_EVENT as EVENT, isProgressOff } from './setting';
 
 // The only code that writes the device's progress (AD-18, FR-5.1, 5.2, 5.4). It touches `localStorage` and nothing else:
 // no network, no cookie. Storage that is blocked, full or throws is ignored, so the page works the same without it.
-// Story 6.5 puts the "Save my progress on this device" switch in front of `markViewed` and removes the key through `clearProgress`.
+// `markViewed` does nothing while "Save my progress on this device" is off (`setting.ts`); `clearProgress` removes the key.
 
 /** Told to this tab after a write or a clear, so marks on mounted components update (other tabs hear `storage`). */
-export const PROGRESS_EVENT = 'vm-progress';
+export { PROGRESS_EVENT } from './setting';
 
 const read = (): string | null => {
   try {
@@ -15,25 +15,33 @@ const read = (): string | null => {
     return null;
   }
 };
-const told = () => window.dispatchEvent(new Event(PROGRESS_EVENT));
+const told = () => window.dispatchEvent(new Event(EVENT));
 
 /** The next value after `id` is viewed at `step`: the first `viewedAt` is kept, `lastStep` and `last` follow. */
 export function withViewed(current: Progress | null, id: string, step: number, now: Date): Progress {
   const topics = new Map(current?.topics ?? []);
-  topics.set(id, { viewedAt: topics.get(id)?.viewedAt ?? now.toISOString(), lastStep: Math.max(0, Math.min(1000, Math.floor(step))) });
+  // The list never grows past what the reader accepts: at the limit the topic viewed longest ago makes room, so one more mark can
+  // never turn the whole value invalid and lose it all.
+  if (!topics.has(id) && topics.size >= MAX_TOPICS) {
+    let oldest: string | null = null;
+    for (const [key, entry] of topics) if (oldest === null || entry.viewedAt < topics.get(oldest)!.viewedAt) oldest = key;
+    if (oldest !== null) topics.delete(oldest);
+  }
+  topics.set(id, { viewedAt: topics.get(id)?.viewedAt ?? now.toISOString(), lastStep: Math.max(0, Math.min(MAX_STEP, Math.floor(step))) });
   return { topics, last: id };
 }
 
-/** Marks a topic viewed on this device. A value on the device that is not valid is replaced by a fresh one. */
-export function markViewed(id: string, step: number, now: Date = new Date()): void {
-  if (!id || id.length > 200) return;
-  if (isProgressOff()) return; // "Save my progress on this device" is off: nothing is written
+/** Marks a topic viewed on this device and says whether it was written. A value on the device that is not valid is replaced by a fresh one. */
+export function markViewed(id: string, step: number, now: Date = new Date()): boolean {
+  if (!id || id.length > MAX_ID_LENGTH) return false;
+  if (isProgressOff()) return false; // "Save my progress on this device" is off: nothing is written
   try {
     window.localStorage.setItem(PROGRESS_KEY, serializeProgress(withViewed(parseProgress(read()), id, step, now)));
   } catch {
-    return; // blocked or full: the visitor is not told, and nothing else changes
+    return false; // blocked or full: the visitor is not told, and nothing else changes
   }
   told();
+  return true;
 }
 
 /** Deletes the key (FR-5.4). */

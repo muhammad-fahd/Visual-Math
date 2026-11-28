@@ -13,8 +13,12 @@ import ur from '../../src/i18n/messages/ur.json';
 // Story 6.4: what a visitor may send (message and email), the body schema, and the form as server HTML.
 
 describe('cleanMessage and checkMessage', () => {
-  it('cleans like a report note: NFC, invisible controls out, spaces collapsed, trimmed', () => {
-    expect(cleanMessage('  Hello‮  there\n\nfriend​ ')).toBe('Hello there friend');
+  it('cleans like a report note (NFC, invisible controls out, spaces collapsed, trimmed) but keeps the line breaks', () => {
+    expect(cleanMessage('  Hello‮  there\n\nfriend\u200b ')).toBe('Hello there\n\nfriend');
+    expect(cleanMessage('a\r\nb\rc\u2028d\u0085e')).toBe('a\nb\nc\nd\ne');
+    expect(cleanMessage('one\n\n\n\n\ntwo')).toBe('one\n\ntwo');
+    expect(cleanMessage('  item 1 \n\t- item 2\t \n  ')).toBe('item 1\n- item 2');
+    expect(cleanMessage('x\u0000y\u0007z')).toBe('xyz');
     expect(cleanMessage('<script>alert(1)</script>')).toBe('<script>alert(1)</script>'); // text, never HTML: the mail is plain text
     expect(cleanMessage(null)).toBe('');
     expect(cleanMessage(42)).toBe('');
@@ -119,5 +123,17 @@ describe('the page as server HTML', () => {
     expect(Object.keys(ur.contact).sort()).toEqual(Object.keys(en.contact).sort());
     expect(Object.keys(ur.home).sort()).toEqual(Object.keys(en.home).sort());
     expect(Object.keys(ur.faq).sort()).toEqual(Object.keys(en.faq).sort());
+  });
+});
+
+describe('review fixes: the contact languages follow the site languages', () => {
+  it('the contact form accepts exactly the languages the site offers (a new language needs the schema and migration 0008 changed too)', async () => {
+    const { LOCALES: SITE } = await import('../../src/i18n/locales');
+    const { LOCALES: CONTACT } = await import('../../src/lib/contact');
+    expect([...CONTACT]).toEqual([...SITE]);
+  });
+  it('the counter and the check read the same cleaned text: spaces and blank lines the cleaning removes are not counted', () => {
+    expect(messageLength(cleanMessage('a   b\n\n\n\nc'))).toBe(6);
+    expect(checkMessage(cleanMessage(`${'a'.repeat(1999)}   \n\n\n\n   `))).toBeNull();
   });
 });

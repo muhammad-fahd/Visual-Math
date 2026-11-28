@@ -6,11 +6,11 @@ import { clearProgress } from './store';
 
 // "Clear progress" with its confirmation (FR-5.4): the button asks first, Clear deletes the key and says so, Keep (or Escape)
 // leaves everything as it was. Focus moves to the question and comes back to the button, so a keyboard or screen reader
-// visitor is never lost. Story 6.2 puts this on the My progress page.
+// visitor is never lost. The My progress page mounts this and announces the result itself (it is unmounted once nothing is left).
 
 const button = 'min-h-11 min-w-24 rounded-md border-2 border-border-strong bg-surface px-4 font-semibold text-text';
 
-export function ClearProgress() {
+export function ClearProgress({ onCleared }: { onCleared?: () => void } = {}) {
   const t = useTranslations('progress');
   const [asking, setAsking] = useState(false);
   const [said, setSaid] = useState('');
@@ -45,6 +45,7 @@ export function ClearProgress() {
               data-testid="clear-confirm"
               onClick={() => {
                 clearProgress();
+                onCleared?.();
                 setSaid(t('cleared'));
                 setAsking(false);
               }}

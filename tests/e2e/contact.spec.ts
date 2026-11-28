@@ -1,4 +1,7 @@
-import { test, expect, type Page, type Route } from '@playwright/test';
+import { test, expect as baseExpect, type Page, type Route } from '@playwright/test';
+
+// A real visitor who sends at once waits out the minimum fill time in the form (3 seconds), so the expectations allow for it.
+const expect = baseExpect.configure({ timeout: 9000 });
 
 // The contact form in a real browser (Story 6.4). The test server has no database, so the real route answers 503 for a message
 // that is not spam; the other answers are given by intercepting the request. Two tests use the real route to show what a bot
@@ -191,16 +194,33 @@ test('the honeypot is out of sight and out of the tab order; a script that fills
   expect(seen.bodies[0]).toMatchObject({ website: 'https://spam.example' });
 });
 
-test('the real route: a form sent at once is thanked quietly (nothing is stored), a person who waited meets the missing database (503)', async ({ page }) => {
+test('a quick sender waits out the minimum in the form instead of being thanked and lost; the real route then meets the missing database (503)', async ({ page }) => {
   await open(page);
-  await message(page).fill('Sent far too fast');
+  await message(page).fill('Pasted at once');
+  const before = Date.now();
   await send(page).click();
-  await expect(status(page)).toContainText('Thank you.'); // under 3 seconds: a bot learns nothing, and nothing is stored
-  await page.waitForTimeout(3300);
-  await message(page).fill('Sent by someone who waited');
-  await send(page).click();
+  await expect(send(page)).toHaveText('Sending…');
   await expect(page.getByTestId('contact-failed')).toHaveAttribute('data-why', 'failed'); // no database in the test server
-  await expect(message(page)).toHaveValue('Sent by someone who waited');
+  expect(Date.now() - before).toBeGreaterThanOrEqual(2500); // it did not send at once
+  await expect(message(page)).toHaveValue('Pasted at once');
+});
+
+test('the real route drops a post that is too fast or has the honeypot filled with a quiet 204, and stores nothing', async ({ request }) => {
+  const headers = { origin: 'http://localhost:3100', 'content-type': 'application/json' };
+  const body = { message: 'Hello', email: '', locale: 'en', website: '', elapsedMs: 100 };
+  expect((await request.post('/api/contact', { headers, data: body })).status()).toBe(204);
+  expect((await request.post('/api/contact', { headers, data: { ...body, elapsedMs: 9000, website: 'https://spam.example' } })).status()).toBe(204);
+  // Not spam: it reaches the store, which the test server does not have.
+  expect((await request.post('/api/contact', { headers, data: { ...body, elapsedMs: 9000 } })).status()).toBe(503);
+});
+
+test('line breaks the visitor typed are sent as they are', async ({ page }) => {
+  const seen = await answer(page, 204);
+  await open(page);
+  await message(page).fill('First line\n\nSecond paragraph\n- a list item');
+  await send(page).click();
+  await expect(status(page)).toContainText('Thank you.');
+  expect(seen.bodies[0]!['message']).toBe('First line\n\nSecond paragraph\n- a list item');
 });
 
 test('Urdu: Urdu words, the page mirrors, the email stays left to right', async ({ page }) => {

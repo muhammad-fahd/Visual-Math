@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { topicHref, treeHref } from '../../lib/library';
 import { groupProgress, type ProgressData } from '../../lib/progress';
 import { plainText } from '../../lib/text';
@@ -23,6 +23,12 @@ export function ProgressPage({ data }: { data: ProgressData }) {
   const locale = useLocale();
   const { ready, off, progress } = useProgress();
   const summary = useMemo(() => groupProgress(data, progress, locale), [data, progress, locale]);
+  // Clear unmounts the list and the Clear button with it, so this page says the result itself and puts focus on what is left.
+  const [cleared, setCleared] = useState('');
+  const emptyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (cleared && ready && !off && summary.viewed === 0) emptyRef.current?.focus();
+  }, [cleared, ready, off, summary.viewed]);
 
   if (data.categories.length === 0) {
     return (
@@ -44,8 +50,11 @@ export function ProgressPage({ data }: { data: ProgressData }) {
   }
   if (summary.viewed === 0) {
     return (
-      <div className="flex flex-col items-start gap-3" data-progress-state="empty">
+      <div ref={emptyRef} tabIndex={-1} className="flex flex-col items-start gap-3" data-progress-state="empty">
         <p className="m-0">{t('empty')}</p>
+        <div role="status" aria-live="polite" className="sr-only" data-testid="progress-cleared">
+          {cleared}
+        </div>
         <Link href={treeHref(locale)} className={button} data-testid="progress-topics-link">
           {t('emptyLink')}
         </Link>
@@ -79,7 +88,7 @@ export function ProgressPage({ data }: { data: ProgressData }) {
             <p className="m-0 text-muted" data-testid={`progress-count-${g.id}`}>
               {t('count', { viewed: g.viewed, total: g.total })}
             </p>
-            <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={g.total} aria-valuenow={g.viewed} className="h-3 w-full overflow-hidden rounded-full border border-border-strong bg-surface" dir="ltr">
+            <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={g.total} aria-valuenow={g.viewed} className="h-3 w-full overflow-hidden rounded-full border border-border-strong bg-surface">
               <div className="h-full bg-primary" style={{ inlineSize: `${Math.round((g.viewed / g.total) * 100)}%` }} />
             </div>
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -98,7 +107,7 @@ export function ProgressPage({ data }: { data: ProgressData }) {
           </section>
         );
       })}
-      <ClearProgress />
+      <ClearProgress onCleared={() => setCleared(t('cleared'))} />
     </div>
   );
 }

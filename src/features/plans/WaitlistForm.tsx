@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { FILL_MIN_MS } from '../../lib/contact';
 import { checkWaitlistEmail } from '../../lib/waitlist';
 import { useDeferredBlur } from '../forms/useDeferredBlur';
 
@@ -68,6 +69,9 @@ export function WaitlistForm() {
     }
     setStatus({ kind: 'sending' });
     try {
+      // Faster than a person fills a form is quietly dropped by the server; a quick real visitor waits out the minimum here.
+      const wait = FILL_MIN_MS + 100 - (Date.now() - openedAt.current);
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
       const res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

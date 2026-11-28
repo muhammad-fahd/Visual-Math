@@ -5,8 +5,8 @@ import { PROGRESS_KEY } from './read';
 // saved marks. Storage that is blocked reads as "on" and writes nothing, like everything else here.
 
 export const PROGRESS_OFF_KEY = 'vm.progress.off';
-/** The same event `store.ts` sends after a write, so every mounted component rereads. */
-const EVENT = 'vm-progress';
+/** Told to this tab after a write, a clear or a switch, so every mounted component rereads (other tabs hear `storage`). */
+export const PROGRESS_EVENT = 'vm-progress';
 
 export function isProgressOff(): boolean {
   try {
@@ -27,5 +27,5 @@ export function setProgressOff(off: boolean): void {
   } catch {
     return;
   }
-  window.dispatchEvent(new Event(EVENT));
+  window.dispatchEvent(new Event(PROGRESS_EVENT));
 }
