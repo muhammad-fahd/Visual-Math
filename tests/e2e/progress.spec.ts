@@ -192,3 +192,165 @@ test('on a phone nothing overflows sideways', async ({ page }) => {
   await page.getByTestId('clear-open').click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 });
+
+// ---- Story 6.2: the My progress page, through the harness page with the fixture catalog (3 algebra topics, 5 geometry topics) ----
+
+const page62 = '/en/dev/my-progress';
+const OFF_KEY = 'vm.progress.off';
+const T0 = '2026-11-28T00:00:00.000Z';
+const seed = (topics: Record<string, number>, last: string | null) =>
+  JSON.stringify({ v: 1, topics: Object.fromEntries(Object.entries(topics).map(([id, lastStep]) => [id, { viewedAt: T0, lastStep }])), last });
+const withSeed = (page: Page, raw: string) => page.addInitScript(([k, v]) => { if (!window.localStorage.getItem(k!)) window.localStorage.setItem(k!, v!); }, [KEY, raw]);
+const state = (page: Page) => page.locator('[data-progress-state]');
+
+test('My progress groups the viewed topics per category with counts, a bar and links', async ({ page }) => {
+  await withSeed(page, seed({ 'alg-balance-scale': 0, 'alg-solve-steps': 1, 'geo-cone-volume': 2 }, 'geo-cone-volume'));
+  await page.goto(page62);
+  await expect(state(page)).toHaveAttribute('data-progress-state', 'viewed');
+  await expect(page.getByTestId('progress-summary')).toHaveText('3 of 11 topics viewed');
+  await expect(page.locator('[data-progress-group]')).toHaveCount(2);
+  await expect(page.getByTestId('progress-count-algebra')).toHaveText('2 of 3 viewed');
+  await expect(page.getByTestId('progress-count-geometry')).toHaveText('1 of 5 viewed');
+  const bar = page.locator('[data-progress-group="algebra"] [role="progressbar"]');
+  await expect(bar).toHaveAttribute('aria-valuenow', '2');
+  await expect(bar).toHaveAttribute('aria-valuemax', '3');
+  await expect(bar).toHaveAttribute('aria-label', /2 of 3 topics viewed/);
+  await expect(page.locator('[data-progress-topic]')).toHaveCount(3);
+  await expect(page.locator('[data-progress-topic="alg-solve-steps"]')).toHaveAttribute('href', '/en/topic/alg-solve-steps');
+  await expect(page.locator('[data-progress-topic="alg-solve-steps"] [data-level="foundation"]')).toBeVisible();
+});
+
+test('Continue opens the last topic at the step the visitor was on', async ({ page }) => {
+  await withSeed(page, seed({ 'alg-balance-scale': 0, 'geo-cone-volume': 2 }, 'geo-cone-volume'));
+  await page.goto(page62);
+  const link = page.locator('[data-continue-link]');
+  await expect(link).toHaveAttribute('data-continue-link', 'geo-cone-volume');
+  await expect(link).toHaveAttribute('href', '/en/topic/geo-cone-volume?step=3');
+  await expect(page.getByTestId('progress-continue')).toContainText('Last topic:');
+  await link.click();
+  await expect(page).toHaveURL(/\/topic\/geo-cone-volume\?step=3/);
+  await expect(page.getByTestId('steps')).toHaveAttribute('data-step', '3');
+});
+
+test('Continue for a topic left at its first step has no step in the address', async ({ page }) => {
+  await withSeed(page, seed({ 'alg-balance-scale': 0 }, 'alg-balance-scale'));
+  await page.goto(page62);
+  await expect(page.locator('[data-continue-link]')).toHaveAttribute('href', '/en/topic/alg-balance-scale');
+});
+
+test('a stored id the catalog does not list is ignored, and as the last topic it gives no Continue', async ({ page }) => {
+  await withSeed(page, seed({ 'alg-balance-scale': 0, 'stats-dice': 0, 'no-such-topic': 3 }, 'stats-dice'));
+  await page.goto(page62);
+  await expect(page.getByTestId('progress-summary')).toHaveText('1 of 11 topics viewed');
+  await expect(page.locator('[data-progress-topic]')).toHaveCount(1);
+  await expect(page.locator('[data-progress-topic="stats-dice"]')).toHaveCount(0);
+  await expect(page.getByTestId('progress-continue')).toHaveCount(0);
+});
+
+test('nothing viewed: the empty state with a link to Topics, and no Clear button', async ({ page }) => {
+  await page.goto(page62);
+  await expect(state(page)).toHaveAttribute('data-progress-state', 'empty');
+  await expect(page.getByText('You have not viewed any topic yet. Pick your first one.')).toBeVisible();
+  await expect(page.getByTestId('progress-topics-link')).toHaveAttribute('href', '/en');
+  await expect(page.getByTestId('clear-open')).toHaveCount(0);
+});
+
+test('progress off: the off state, a turn-on button, nothing written while it is off', async ({ page }) => {
+  await page.goto(page62);
+  await page.evaluate(([k, o, v]) => { window.localStorage.setItem(o!, '1'); window.localStorage.setItem(k!, v!); }, [KEY, OFF_KEY, seed({ 'alg-balance-scale': 0 }, 'alg-balance-scale')]);
+  await page.reload();
+  await expect(state(page)).toHaveAttribute('data-progress-state', 'off');
+  await expect(page.getByText('Progress is off. Turn it on to see what you have viewed.')).toBeVisible();
+  // Marking a topic while it is off writes nothing new (the old marks stay until the visitor turns progress off properly).
+  await page.evaluate((k) => window.localStorage.removeItem(k), KEY);
+  await open(page);
+  await slide(page, 'a', 2);
+  await next(page).click();
+  await next(page).click();
+  await page.waitForTimeout(300);
+  expect(await stored(page)).toBeNull();
+  expect(await page.evaluate((o) => window.localStorage.getItem(o), OFF_KEY)).toBe('1');
+  // Turning it on removes the flag and shows the empty state.
+  await page.goto(page62);
+  await page.getByTestId('progress-turn-on').click();
+  await expect(state(page)).toHaveAttribute('data-progress-state', 'empty');
+  expect(await page.evaluate((o) => window.localStorage.getItem(o), OFF_KEY)).toBeNull();
+  await open(page);
+  await slide(page, 'a', 2);
+  await expect.poll(() => progress(page)).not.toBeNull();
+});
+
+test('a topic marked in the topic page shows up on My progress', async ({ page }) => {
+  await open(page, '', 'graph');
+  await slide(page, 'a', 2);
+  await expect.poll(() => progress(page)).not.toBeNull();
+  await page.goto(page62);
+  await expect(page.locator('[data-progress-topic="alg-quadratic-graph"]')).toBeVisible();
+  await expect(page.locator('[data-continue-link]')).toHaveAttribute('data-continue-link', 'alg-quadratic-graph');
+});
+
+test('Clear progress on the page shows the empty state and deletes the key', async ({ page }) => {
+  await withSeed(page, seed({ 'alg-balance-scale': 0 }, 'alg-balance-scale'));
+  await page.goto(page62);
+  await expect(state(page)).toHaveAttribute('data-progress-state', 'viewed');
+  await page.getByTestId('clear-open').click();
+  await page.getByTestId('clear-confirm').click();
+  await expect(state(page)).toHaveAttribute('data-progress-state', 'empty');
+  expect(await stored(page)).toBeNull();
+});
+
+test('a corrupt stored value reads as nothing viewed and the page works', async ({ page }) => {
+  await page.addInitScript((k) => window.localStorage.setItem(k, '{"v":1,"topics":'), KEY);
+  await page.goto(page62);
+  await expect(state(page)).toHaveAttribute('data-progress-state', 'empty');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('My progress');
+});
+
+test('blocked storage reads as nothing viewed and throws no error', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+  });
+  await page.goto(page62);
+  await expect(state(page)).toHaveAttribute('data-progress-state', 'empty');
+  expect(errors).toEqual([]);
+});
+
+test('reading progress makes no network call', async ({ page }) => {
+  await withSeed(page, seed({ 'alg-balance-scale': 0 }, 'alg-balance-scale'));
+  await page.goto(page62);
+  await page.waitForLoadState('networkidle');
+  const calls: string[] = [];
+  page.on('request', (r) => calls.push(`${r.method()} ${r.url()}`));
+  await page.reload();
+  await expect(state(page)).toHaveAttribute('data-progress-state', 'viewed');
+  // Next prefetches the links it can see (a GET with `_rsc`, to this site); nothing else may leave, and nothing is posted.
+  expect(calls.filter((c) => !c.includes('/_next/') && !c.endsWith('/en/dev/my-progress') && !c.includes('_rsc='))).toEqual([]);
+  expect(calls.filter((c) => !c.startsWith('GET '))).toEqual([]);
+});
+
+test('Urdu: the page is Urdu and mirrors, the bars stay left to right', async ({ page }) => {
+  await withSeed(page, seed({ 'alg-balance-scale': 0, 'geo-cone-volume': 1 }, 'geo-cone-volume'));
+  await page.goto('/ur/dev/my-progress');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('میری پیش رفت');
+  await expect(page.getByTestId('progress-summary')).toContainText('11');
+  await expect(page.locator('[data-continue-link]')).toHaveAttribute('href', '/ur/topic/geo-cone-volume?step=2');
+  await expect(page.locator('[role="progressbar"]').first()).toHaveAttribute('dir', 'ltr');
+});
+
+test('on a phone with viewed topics nothing overflows sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await withSeed(page, seed({ 'alg-balance-scale': 0, 'alg-solve-steps': 0, 'geo-cone-volume': 1, 'geo-cone-section': 0 }, 'geo-cone-volume'));
+  await page.goto(page62);
+  await expect(state(page)).toHaveAttribute('data-progress-state', 'viewed');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+});
+
+test('the real route and the Home link exist', async ({ page }) => {
+  await page.goto('/en/progress');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('My progress');
+  await page.goto('/en');
+  await expect(page.locator('[data-progress-link]')).toHaveAttribute('href', '/en/progress');
+});

@@ -15,7 +15,8 @@
     "comingSoon": "Topics are coming soon.",
     "categories": "Categories",
     "featured": "Featured topics",
-    "mapLink": "Learning map"
+    "mapLink": "Learning map",
+    "progressLink": "My progress"
   },
   "theme": {
     "label": "Theme",
@@ -475,6 +476,17 @@
     "clearAsk": "Clear the topics you have viewed on this device? This cannot be undone.",
     "clearConfirm": "Clear",
     "keep": "Keep",
-    "cleared": "Your progress on this device is cleared."
+    "cleared": "Your progress on this device is cleared.",
+    "title": "My progress",
+    "summary": "{viewed} of {total} topics viewed",
+    "count": "{viewed} of {total} viewed",
+    "categoryCount": "{name}: {viewed} of {total} topics viewed",
+    "continue": "Continue",
+    "continueHint": "Last topic: {title}",
+    "empty": "You have not viewed any topic yet. Pick your first one.",
+    "emptyLink": "Topics",
+    "off": "Progress is off. Turn it on to see what you have viewed.",
+    "turnOn": "Turn on",
+    "noTopics": "No topics yet, so there is nothing to track."
   }
 }

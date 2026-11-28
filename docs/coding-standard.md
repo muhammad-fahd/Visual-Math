@@ -200,6 +200,12 @@ Static pictures (Epic 3 goal): `static2D` in `src/features/scene/static2d.tsx` d
 - `store.ts` is the only writer: `markViewed` keeps the first `viewedAt` and updates `lastStep` and `last`; `clearProgress` deletes the key. Blocked or full storage is ignored. The same tab is told with the `vm-progress` window event. Story 6.5's "Save my progress on this device" switch goes in front of `markViewed`.
 - A topic is viewed on the first interaction with the scene (pointer or key in the picture, the wheel when the picture has focus or Ctrl is held, any parameter change) or when the visitor reaches the last step; an address with `?step=` does not count. Nothing in this feature calls the network; `tests/e2e/progress.spec.ts` records requests to prove it.
 
+### My progress page (Story 6.2)
+
+- `/{locale}/progress` is static: the server sends the published topics per category (`lib/progress` `buildProgressData`) and nothing about the visitor; the browser reads the device after hydration (`useProgress`, server snapshot null, so the first render says nothing about the device and is `aria-busy`). `groupProgress` ignores ids the catalog does not list and gives Continue only when `last` is listed.
+- "Save my progress on this device" is the flag `vm.progress.off` (`features/progress/setting.ts`). While it is set `markViewed` writes nothing; `setProgressOff(true)` also deletes the marks. Story 6.5's notice calls `setProgressOff` and adds no other storage logic.
+- New visitor pages join `PAGES` in `scripts/check-static-routes.mjs` and get a `dev/` harness page with the fixture catalog (the allowlist in `tests/unit/scene-frame-harness.test.ts` names each).
+
 ## Rules checked by later stories
 - Math is rendered only through `renderMath`; `dangerouslySetInnerHTML` only in `MathHtml` (AD-14).
 

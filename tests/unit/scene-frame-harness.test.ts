@@ -53,6 +53,7 @@ describe('the frame harness is not part of the site', () => {
         './src/app/[locale]/dev/frame/page.tsx',
         './src/app/[locale]/dev/home/page.tsx',
         './src/app/[locale]/dev/map/page.tsx',
+        './src/app/[locale]/dev/my-progress/page.tsx',
         './src/app/[locale]/dev/progress/page.tsx',
         './src/app/[locale]/dev/search/page.tsx',
         './src/app/[locale]/dev/solid/page.tsx',

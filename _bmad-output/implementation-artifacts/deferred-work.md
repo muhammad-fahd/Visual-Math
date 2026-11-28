@@ -385,3 +385,6 @@
 - source_spec: spec-6-1-viewed-marks.md
   summary: No visual check yet of the Clear progress question (both languages, phone); the Clear button is mounted only on a dev harness page until Story 6.2; marking uses the first scene interaction, so the "Got it" hint banner and the Reset view button count as interactions; the document tests read topic-format.md with LF only and were fixed to ignore a Windows checkout's CRLF, other tests that match on newlines may break the same way
   evidence: src/features/topic/TopicPage.tsx (touchedPicture), src/app/[locale]/dev/progress/page.tsx, tests/unit/topic-format-doc.test.ts, tests/unit/topic-schema.test.ts
+- source_spec: spec-6-2-my-progress-page.md
+  summary: Home has no Continue block (EXPERIENCE lists one; only a My progress link was built); the progress bars stay left to right in Urdu as the spec says, though a bar that fills from the reading start is the usual convention in right-to-left; the page lists only viewed topics, not the topics still to view; no dark-mode or 200% text size check; the nav item "My progress" of the phone bottom bar waits for the navigation story
+  evidence: src/features/progress/ProgressPage.tsx (dir ltr on the bar), src/features/library/HomePage.tsx, EXPERIENCE.md navigation model

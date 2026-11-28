@@ -1,4 +1,5 @@
 import { PROGRESS_KEY, parseProgress, serializeProgress, type Progress } from './read';
+import { isProgressOff } from './setting';
 
 // The only code that writes the device's progress (AD-18, FR-5.1, 5.2, 5.4). It touches `localStorage` and nothing else:
 // no network, no cookie. Storage that is blocked, full or throws is ignored, so the page works the same without it.
@@ -26,6 +27,7 @@ export function withViewed(current: Progress | null, id: string, step: number, n
 /** Marks a topic viewed on this device. A value on the device that is not valid is replaced by a fresh one. */
 export function markViewed(id: string, step: number, now: Date = new Date()): void {
   if (!id || id.length > 200) return;
+  if (isProgressOff()) return; // "Save my progress on this device" is off: nothing is written
   try {
     window.localStorage.setItem(PROGRESS_KEY, serializeProgress(withViewed(parseProgress(read()), id, step, now)));
   } catch {
