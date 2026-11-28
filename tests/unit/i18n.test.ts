@@ -155,10 +155,10 @@ describe('static route guard (AD-10)', () => {
     expect(readLocales("export const LOCALES = ['en', 'ur', 'xx'] as const;")).toEqual(['en', 'ur', 'xx']);
   });
   it('passes when every locale home is prerendered', () => {
-    expect(missingRoutes(['/en', '/ur', '/en/search', '/ur/search', '/en/map', '/ur/map', '/en/progress', '/ur/progress', '/_not-found'], ['en', 'ur'])).toEqual([]);
+    expect(missingRoutes(['/en', '/ur', '/en/search', '/ur/search', '/en/map', '/ur/map', '/en/progress', '/ur/progress', '/en/help', '/ur/help', '/en/faq', '/ur/faq', '/_not-found'], ['en', 'ur'])).toEqual([]);
   });
   it('names a route that went dynamic', () => {
-    expect(missingRoutes(['/en', '/en/search', '/en/map', '/en/progress'], ['en', 'ur'])).toEqual(['/ur', '/ur/search', '/ur/map', '/ur/progress']);
+    expect(missingRoutes(['/en', '/en/search', '/en/map', '/en/progress', '/en/help', '/en/faq'], ['en', 'ur'])).toEqual(['/ur', '/ur/search', '/ur/map', '/ur/progress', '/ur/help', '/ur/faq']);
   });
   it('checks listed pages per locale', () => {
     expect(missingRoutes(['/en', '/ur', '/en/topics'], ['en', 'ur'], ['', 'topics'])).toEqual(['/ur/topics']);
@@ -168,6 +168,8 @@ describe('static route guard (AD-10)', () => {
     expect(PAGES).toContain('search');
     expect(PAGES).toContain('map');
     expect(PAGES).toContain('progress');
+    expect(PAGES).toContain('help');
+    expect(PAGES).toContain('faq');
   });
 
   describe('the script itself exits correctly', () => {
@@ -183,7 +185,7 @@ describe('static route guard (AD-10)', () => {
       return spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8', env: { ...process.env, NEXT_DIST_DIR: '' } });
     };
     it('exit 0 when both locales are static', () => {
-      const r = run(['/en', '/ur', '/en/search', '/ur/search', '/en/map', '/ur/map', '/en/progress', '/ur/progress']);
+      const r = run(['/en', '/ur', '/en/search', '/ur/search', '/en/map', '/ur/map', '/en/progress', '/ur/progress', '/en/help', '/ur/help', '/en/faq', '/ur/faq']);
       expect(r.status).toBe(0);
       expect(r.stdout).toMatch(/static routes ok/);
     });

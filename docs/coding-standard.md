@@ -206,6 +206,11 @@ Static pictures (Epic 3 goal): `static2D` in `src/features/scene/static2d.tsx` d
 - "Save my progress on this device" is the flag `vm.progress.off` (`features/progress/setting.ts`). While it is set `markViewed` writes nothing; `setProgressOff(true)` also deletes the marks. Story 6.5's notice calls `setProgressOff` and adds no other storage logic.
 - New visitor pages join `PAGES` in `scripts/check-static-routes.mjs` and get a `dev/` harness page with the fixture catalog (the allowlist in `tests/unit/scene-frame-harness.test.ts` names each).
 
+### Help and FAQ (Story 6.3)
+
+- `/{locale}/help` and `/{locale}/faq` are static content pages in `features/help`: plain server components from messages (`help.*`, `faq.*`), no catalog, no storage, no network. They are listed in `PAGES` of `scripts/check-static-routes.mjs`. Add a page of this kind by adding its component, its route, its messages in both languages and its entry in `PAGES`.
+- Wording follows the voice rules: `tests/unit/help.test.ts` fails on an exclamation mark or an English sentence over 12 words, on a message that exists in one language only, on the words "cookie", "contact" or "privacy" (until 6.4 and 6.5 build those pages), and on a quoted button name that is no longer the real label. The pictures are inline SVG with theme tokens, `aria-hidden`, and never carry meaning the text lacks.
+
 ## Rules checked by later stories
 - Math is rendered only through `renderMath`; `dangerouslySetInnerHTML` only in `MathHtml` (AD-14).
 

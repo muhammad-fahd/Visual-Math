@@ -388,3 +388,6 @@
 - source_spec: spec-6-2-my-progress-page.md
   summary: Home has no Continue block (EXPERIENCE lists one; only a My progress link was built); the progress bars stay left to right in Urdu as the spec says, though a bar that fills from the reading start is the usual convention in right-to-left; the page lists only viewed topics, not the topics still to view; no dark-mode or 200% text size check; the nav item "My progress" of the phone bottom bar waits for the navigation story
   evidence: src/features/progress/ProgressPage.tsx (dir ltr on the bar), src/features/library/HomePage.tsx, EXPERIENCE.md navigation model
+- source_spec: spec-6-3-help-and-faq.md
+  summary: The Urdu text of Help and the FAQ is drafted by Claude and needs a native reader (Fahd or a linguist) before launch; the Help pictures are hand-drawn SVG and may need a designer pass; Help has no picture for "Words with a dotted underline"; the first-visit scene hint does not link to Help; no footer or "More" sheet yet, so Help and FAQ are linked from Home only; the FAQ does not mention the contact form, About or Privacy until Stories 6.4 and 6.5
+  evidence: src/i18n/messages/ur.json (help, faq), src/features/help/Pictures.tsx, src/features/library/HomePage.tsx, tests/unit/help.test.ts (the "no contact, privacy" check to drop in 6.4 and 6.5)

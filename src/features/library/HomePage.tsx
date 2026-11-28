@@ -58,6 +58,14 @@ export function HomePage({ catalog }: { catalog: Catalog }) {
           {t('progressLink')}
         </Link>
       </p>
+      <p className="m-0 flex flex-wrap gap-x-6">
+        <Link href={treeHref(locale, 'help')} className="inline-flex min-h-11 items-center text-link underline" data-help-link="">
+          {t('helpLink')}
+        </Link>
+        <Link href={treeHref(locale, 'faq')} className="inline-flex min-h-11 items-center text-link underline" data-faq-link="">
+          {t('faqLink')}
+        </Link>
+      </p>
       <section className="flex flex-col gap-3" aria-labelledby="home-categories">
         <h2 id="home-categories" className="m-0 text-2xl font-semibold">
           {t('categories')}
