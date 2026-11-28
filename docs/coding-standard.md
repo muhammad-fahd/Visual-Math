@@ -224,6 +224,12 @@ Static pictures (Epic 3 goal): `static2D` in `src/features/scene/static2d.tsx` d
 - Playwright starts every test with `vm.notice` set (`playwright.config.ts`), so the notice only appears in `tests/e2e/legal.spec.ts`. Next prefetches the footer's links; tests that assert "no request" ignore GETs with `_rsc=`.
 - The About, Privacy and Terms texts are drafts from what the architecture records, not legal advice; the legal review (NFR-2.10) is an owner step in `docs/spikes.md`.
 
+### Plans page and the waiting list (Story 6.6, FR-8.11)
+
+- `/{locale}/plans` says Visual Math is free for now (first sentence) and offers an optional waiting list. `POST /api/waitlist` follows the contact route: limited first, strict body, a filled honeypot or a fill time under 3 seconds is a quiet 204, consent must be the boolean `true`, the address must be one plain address. Only the address is stored (`waitlist`, written by `waitlist_join`, removed by `waitlist_remove`); no language, IP or consent flag. A repeat address is ignored by the database and answered like a first one, so the form cannot be used to find out who is on the list. No email is sent to the visitor.
+- The Privacy page names the waiting list (`privacy.server5`); a change to what the list keeps changes that sentence and the consent text together.
+- Forms check a field when it is left, but a check caused by a mouse or finger press waits until the press ends (`features/forms/useDeferredBlur`): a message appearing or going away under a field moves the next control between press and release and the click is lost. Use the hook in every form with blur validation.
+
 ## Rules checked by later stories
 - Math is rendered only through `renderMath`; `dangerouslySetInnerHTML` only in `MathHtml` (AD-14).
 

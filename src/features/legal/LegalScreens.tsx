@@ -80,7 +80,7 @@ export function PrivacyScreen() {
       marker="data-privacy"
       sections={[
         { id: 'device', keys: ['device1', 'device2'], extra: 'storage' },
-        { id: 'server', keys: ['server1', 'server2', 'server3', 'server4'] },
+        { id: 'server', keys: ['server1', 'server2', 'server3', 'server4', 'server5'] },
         { id: 'never', keys: ['never1', 'never2'] },
         { id: 'helpers', keys: ['helpers1', 'helpers2', 'helpers3'] },
         { id: 'choices', keys: ['choices1', 'choices2'], extra: 'switch', links: [{ key: 'progressLink', to: 'progress' }, { key: 'contactLink', to: 'contact' }] },

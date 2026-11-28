@@ -8,7 +8,7 @@ import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
 // page link to a page that exists.
 
 const QUESTIONS: readonly { id: string; link?: { key: string; to: string } }[] = [
-  { id: 'free' },
+  { id: 'free', link: { key: 'plansLink', to: 'plans' } },
   { id: 'account' },
   { id: 'progress', link: { key: 'progressLink', to: 'progress' } },
   { id: 'urdu' },

@@ -52,7 +52,7 @@ describe('Privacy', () => {
   });
   it('says what the server keeps and for how long, as the architecture records it', () => {
     const out = html('en', PrivacyScreen);
-    for (const s of ['the topic, the reason and your note', 'your email if you gave one', 'until we handle it, then 12 months', 'for one hour', '30 days', 'No ads. We do not sell your data.', 'third-party scripts or third-party fonts', 'European Union', 'Vercel', 'Supabase', 'Resend']) expect(out, s).toContain(s);
+    for (const s of ['the topic, the reason and your note', 'your email if you gave one', 'If you join the waiting list, we keep your email address until you ask us to remove it.', 'until we handle it, then 12 months', 'for one hour', '30 days', 'No ads. We do not sell your data.', 'third-party scripts or third-party fonts', 'European Union', 'Vercel', 'Supabase', 'Resend']) expect(out, s).toContain(s);
   });
   it('has the progress switch, on by default, and links to pages that exist', () => {
     const out = html('en', PrivacyScreen);
@@ -87,14 +87,14 @@ describe('Terms', () => {
 });
 
 describe('the footer', () => {
-  it('links the eight site pages in the page language, with a label', () => {
+  it('links the nine site pages in the page language, with a label', () => {
     for (const locale of ['en', 'ur'] as const) {
       const out = html(locale, SiteFooter);
       expect(out).toContain('<footer');
       expect(out).toContain(`aria-label="${(locale === 'en' ? en : ur).footer.label}"`);
-      expect([...out.matchAll(/data-footer-link="(\w+)"/g)].map((m) => m[1])).toEqual(['home', 'help', 'faq', 'contact', 'progress', 'about', 'privacy', 'terms']);
+      expect([...out.matchAll(/data-footer-link="(\w+)"/g)].map((m) => m[1])).toEqual(['home', 'help', 'faq', 'contact', 'progress', 'plans', 'about', 'privacy', 'terms']);
       expect(out).toContain(`href="/${locale}"`);
-      for (const to of ['help', 'faq', 'contact', 'progress', 'about', 'privacy', 'terms']) {
+      for (const to of ['help', 'faq', 'contact', 'progress', 'plans', 'about', 'privacy', 'terms']) {
         expect(out).toContain(`href="/${locale}/${to}"`);
         expect(existsSync(`src/app/[locale]/${to}/page.tsx`)).toBe(true);
       }

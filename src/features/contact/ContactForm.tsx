@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { checkEmail, checkMessage, cleanMessage, MESSAGE_MAX, messageLength, type ContactLocale } from '../../lib/contact';
+import { useDeferredBlur } from '../forms/useDeferredBlur';
 
 // The contact form (Story 6.4, FR-12.2). A message and an optional email. Checked when a field is left and when the form is
 // sent, never per keystroke; with errors a summary at the top lists each problem as a link to its field and takes focus. A
@@ -35,6 +36,7 @@ export function ContactForm() {
   // The summary at the top appears only after the visitor tries to send; a field left on its own shows its message in place.
   const [summaryShown, setSummaryShown] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const { onPointerDownCapture, defer } = useDeferredBlur();
   const openedAt = useRef(0);
   const summary = useRef<HTMLDivElement>(null);
   const messageBox = useRef<HTMLTextAreaElement>(null);
@@ -47,12 +49,11 @@ export function ContactForm() {
   const count = messageLength(message);
   const listed = summaryShown ? (['message', 'email'] as const).filter((f) => errors[f]) : [];
 
-  // Leaving a field checks it, unless focus goes to Send: a message appearing there would push the button away between the press
-  // and the release and lose the click, and sending checks everything anyway.
-  const checkField = (field: Field) => (e: React.FocusEvent) => {
-    if ((e.relatedTarget as HTMLElement | null)?.dataset?.['testid'] === 'contact-send') return;
+  // Leaving a field checks it. A check caused by a press waits until the press ends: a message appearing or going away under the
+  // field would move the next control between the press and the release and lose the click.
+  const checkField = (field: Field) => () => {
     const found = problems(message, email);
-    setErrors((e) => ({ ...e, [field]: found[field] }));
+    defer(() => setErrors((e) => ({ ...e, [field]: found[field] })));
   };
 
   const goTo = (field: Field) => (e: React.MouseEvent) => {
@@ -93,7 +94,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5" data-testid="contact-form">
+    <form onSubmit={onSubmit} onPointerDownCapture={onPointerDownCapture} noValidate className="flex flex-col gap-5" data-testid="contact-form">
       {listed.length > 0 ? (
         <div ref={summary} tabIndex={-1} role="alert" className="flex flex-col gap-2 rounded-md border-2 border-error p-3" data-testid="contact-summary">
           <p className="m-0 font-semibold">{t('summaryTitle')}</p>

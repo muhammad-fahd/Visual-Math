@@ -155,10 +155,10 @@ describe('static route guard (AD-10)', () => {
     expect(readLocales("export const LOCALES = ['en', 'ur', 'xx'] as const;")).toEqual(['en', 'ur', 'xx']);
   });
   it('passes when every locale home is prerendered', () => {
-    expect(missingRoutes(['/en', '/ur', '/en/search', '/ur/search', '/en/map', '/ur/map', '/en/progress', '/ur/progress', '/en/help', '/ur/help', '/en/faq', '/ur/faq', '/en/contact', '/ur/contact', '/en/about', '/ur/about', '/en/privacy', '/ur/privacy', '/en/terms', '/ur/terms', '/_not-found'], ['en', 'ur'])).toEqual([]);
+    expect(missingRoutes(['/en', '/ur', '/en/search', '/ur/search', '/en/map', '/ur/map', '/en/progress', '/ur/progress', '/en/help', '/ur/help', '/en/faq', '/ur/faq', '/en/contact', '/ur/contact', '/en/about', '/ur/about', '/en/privacy', '/ur/privacy', '/en/terms', '/ur/terms', '/en/plans', '/ur/plans', '/_not-found'], ['en', 'ur'])).toEqual([]);
   });
   it('names a route that went dynamic', () => {
-    expect(missingRoutes(['/en', '/en/search', '/en/map', '/en/progress', '/en/help', '/en/faq', '/en/contact', '/en/about', '/en/privacy', '/en/terms'], ['en', 'ur'])).toEqual(['/ur', '/ur/search', '/ur/map', '/ur/progress', '/ur/help', '/ur/faq', '/ur/contact', '/ur/about', '/ur/privacy', '/ur/terms']);
+    expect(missingRoutes(['/en', '/en/search', '/en/map', '/en/progress', '/en/help', '/en/faq', '/en/contact', '/en/about', '/en/privacy', '/en/terms', '/en/plans'], ['en', 'ur'])).toEqual(['/ur', '/ur/search', '/ur/map', '/ur/progress', '/ur/help', '/ur/faq', '/ur/contact', '/ur/about', '/ur/privacy', '/ur/terms', '/ur/plans']);
   });
   it('checks listed pages per locale', () => {
     expect(missingRoutes(['/en', '/ur', '/en/topics'], ['en', 'ur'], ['', 'topics'])).toEqual(['/ur/topics']);
@@ -171,7 +171,7 @@ describe('static route guard (AD-10)', () => {
     expect(PAGES).toContain('help');
     expect(PAGES).toContain('faq');
     expect(PAGES).toContain('contact');
-    for (const p of ['about', 'privacy', 'terms']) expect(PAGES).toContain(p);
+    for (const p of ['about', 'privacy', 'terms', 'plans']) expect(PAGES).toContain(p);
   });
 
   describe('the script itself exits correctly', () => {
@@ -187,7 +187,7 @@ describe('static route guard (AD-10)', () => {
       return spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8', env: { ...process.env, NEXT_DIST_DIR: '' } });
     };
     it('exit 0 when both locales are static', () => {
-      const r = run(['/en', '/ur', '/en/search', '/ur/search', '/en/map', '/ur/map', '/en/progress', '/ur/progress', '/en/help', '/ur/help', '/en/faq', '/ur/faq', '/en/contact', '/ur/contact', '/en/about', '/ur/about', '/en/privacy', '/ur/privacy', '/en/terms', '/ur/terms']);
+      const r = run(['/en', '/ur', '/en/search', '/ur/search', '/en/map', '/ur/map', '/en/progress', '/ur/progress', '/en/help', '/ur/help', '/en/faq', '/ur/faq', '/en/contact', '/ur/contact', '/en/about', '/ur/about', '/en/privacy', '/ur/privacy', '/en/terms', '/ur/terms', '/en/plans', '/ur/plans']);
       expect(r.status).toBe(0);
       expect(r.stdout).toMatch(/static routes ok/);
     });

@@ -549,7 +549,8 @@
     "contactQ": "How can I contact you?",
     "contactA": "Use the Contact page. Write your message. Add an email only if you want an answer.",
     "contactLink": "Open Contact",
-    "trackLink": "Read the Privacy page"
+    "trackLink": "Read the Privacy page",
+    "plansLink": "Read about plans"
   },
   "contact": {
     "title": "Contact",
@@ -611,7 +612,8 @@
     "choices2": "To have a message or a report deleted, write to us on the Contact page. Tell us what you sent.",
     "progressLink": "Open My progress",
     "contactLink": "Open Contact",
-    "homeLink": "Back to Home"
+    "homeLink": "Back to Home",
+    "server5": "If you join the waiting list, we keep your email address until you ask us to remove it."
   },
   "terms": {
     "title": "Terms",
@@ -667,6 +669,30 @@
     "progress": "My progress",
     "about": "About",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "plans": "Plans"
+  },
+  "plans": {
+    "title": "Plans",
+    "intro1": "Visual Math is free for now.",
+    "intro2": "There is nothing to buy yet.",
+    "intro3": "If you want to hear when that changes, join the waiting list.",
+    "formTitle": "Waiting list",
+    "emailLabel": "Your email",
+    "emailHelp": "We use it only to tell you when plans open.",
+    "consent": "I agree that Visual Math keeps my email address to tell me when plans open. I can ask to be removed at any time.",
+    "join": "Join the waiting list",
+    "joining": "Joining…",
+    "thanks": "Thank you. You are on the list.",
+    "summaryTitle": "Please fix these before sending:",
+    "emailRequired": "Write your email address.",
+    "emailInvalid": "That email address does not look right. Check it.",
+    "consentRequired": "Tick the box to agree.",
+    "limited": "Too many tries from this device. Wait a few minutes and try again.",
+    "failed": "You were not added. Your text is still here. Try again.",
+    "honeypotLabel": "Leave this field empty",
+    "privacyLink": "Read the Privacy page",
+    "contactLink": "Write to us to be removed or to ask a question",
+    "homeLink": "Back to Home"
   }
 }

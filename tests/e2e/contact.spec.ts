@@ -98,6 +98,16 @@ test('fields are checked when left, not on every keystroke', async ({ page }) =>
   await expect(page.getByTestId('contact-email-error')).toBeVisible();
 });
 
+test('pressing on the next field after leaving an empty one is not lost: the error appears after the click, not before', async ({ page }) => {
+  await open(page);
+  await message(page).focus();
+  await email(page).click(); // the press leaves the empty message box; its error must not push the email field away
+  await expect(email(page)).toBeFocused();
+  await expect(page.getByTestId('contact-message-error')).toHaveText('Write a message first.');
+  await page.keyboard.type('a@b.co');
+  await expect(email(page)).toHaveValue('a@b.co');
+});
+
 test('a message over 2000 characters is refused before sending', async ({ page }) => {
   const seen = await answer(page, 204);
   await open(page);

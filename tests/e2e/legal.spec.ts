@@ -195,7 +195,7 @@ for (const [lang, title, cookieText] of [['en', 'Privacy', 'Remembers your langu
 
 test('Privacy in English says what the server keeps and who helps', async ({ page }) => {
   await page.goto('/en/privacy');
-  for (const s of ['until we handle it, then 12 months', 'for one hour', 'for 30 days', 'No ads. We do not sell your data.', 'European Union', 'Vercel', 'Supabase', 'Resend']) await expect(page.getByText(s, { exact: false }).first()).toBeVisible();
+  for (const s of ['until we handle it, then 12 months', 'for one hour', 'for 30 days', 'If you join the waiting list', 'No ads. We do not sell your data.', 'European Union', 'Vercel', 'Supabase', 'Resend']) await expect(page.getByText(s, { exact: false }).first()).toBeVisible();
 });
 
 for (const [path, h1, h2count] of [['/en/about', 'About Visual Math', 3], ['/en/terms', 'Terms', 5], ['/ur/about', 'ویژول میتھ کے بارے میں', 3], ['/ur/terms', 'شرائط', 5]] as const) {
@@ -212,7 +212,7 @@ test('the footer links every site page in the page language, on Home, a topic an
   for (const [path, lang] of [['/en', 'en'], ['/ur', 'ur'], ['/en/privacy', 'en'], ['/en/dev/topic?topic=cone', 'en']] as const) {
     await page.goto(path);
     const links = page.locator('[data-site-footer] a');
-    await expect(links).toHaveCount(8);
+    await expect(links).toHaveCount(9);
     await expect(page.locator('[data-footer-link="privacy"]')).toHaveAttribute('href', `/${lang}/privacy`);
     await expect(page.locator('[data-footer-link="home"]')).toHaveAttribute('href', `/${lang}`);
   }

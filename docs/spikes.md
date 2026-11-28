@@ -12,6 +12,7 @@ Run 2026-11-26 for Story 1.1 on Windows, Node 26.4, Next.js 16.4.6. Throwaway co
 | 6 | Supabase TOTP, `aal2` on admin routes | **pending owner**; Story 1.4 is built behind the `AdminAuth` port and tested with fakes | Verify before the admin goes live |
 | 7 | Contact form mail: Resend account, EU region, sender domain, three variables, migration 0008 | **pending owner**; Story 6.4 stores every message and sends no mail until the variables are set | Before launch |
 | 8 | Legal review of the Privacy, Terms and About texts, the storage notice setting `STORAGE_NOTICE`, and a native read of the Urdu | **pending owner**; Story 6.5 ships drafts and shows the notice to everyone | Before launch (NFR-2.10) |
+| 9 | Waiting list: migration 0009, legal review of the consent wording, how removal requests are handled | **pending owner**; Story 6.6 stores addresses once the migration is run | Before launch (NFR-2.10) |
 
 Other pending owner steps (Vercel key scoping, a preview Supabase project, Urdu category names, running migrations 0001 to 0003) are in `docs/environments.md`.
 
@@ -113,3 +114,12 @@ Story 6.5 ships the About, Privacy and Terms pages and the storage notice as dra
 2. Decide where the storage notice is required and set `STORAGE_NOTICE` in Vercel: `all` (the default, everyone sees it), `none`, or country codes such as `DE,FR,GB`. A visitor whose country is unknown always sees it. The country comes from Vercel's `x-vercel-ip-country` header.
 3. Have a native reader check the Urdu text of the three pages and the notice.
 4. If the review wants a refund or cancellation policy or other pages, they join the footer list in `features/legal/SiteFooter.tsx` (version 2 adds a refund policy, FR-12.3).
+
+## 9. Waiting list (pending owner)
+
+Story 6.6 adds the waiting-list form on the Plans page (the owner chose to build it, PRD section 14 item 4).
+
+1. Run migration `supabase/migrations/0009_waitlist.sql` on the Supabase project (with 0001 to 0008).
+2. Have the legal review (section 8) read the consent sentence on `/en/plans` ("I agree that Visual Math keeps my email address to tell me when plans open. I can ask to be removed at any time.") and the Privacy sentence ("we keep your email address until you ask us to remove it"). Decide the real retention (for example, delete the list when plans open or after a fixed time) and change both texts if it differs.
+3. Removal requests arrive through the Contact page. To remove an address, an administrator with the service role runs `select public.waitlist_remove('address@example.com');` (it returns 1 if a row was deleted). An admin button for this belongs to Story 7.6.
+4. No confirmation or welcome email is sent. If the review wants double opt-in, it is a new story (mail template, token, confirm route).

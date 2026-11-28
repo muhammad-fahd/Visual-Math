@@ -9,6 +9,7 @@ const LINKS = [
   { id: 'faq', to: 'faq' },
   { id: 'contact', to: 'contact' },
   { id: 'progress', to: 'progress' },
+  { id: 'plans', to: 'plans' },
   { id: 'about', to: 'about' },
   { id: 'privacy', to: 'privacy' },
   { id: 'terms', to: 'terms' },
