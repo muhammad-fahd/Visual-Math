@@ -11,6 +11,7 @@ Run 2026-11-26 for Story 1.1 on Windows, Node 26.4, Next.js 16.4.6. Throwaway co
 | 5 | Noto Nastaliq Urdu subset against 150 KB | **Decided: regular 400 only, 124 KB (Story 1.2 shipped it)** | none |
 | 6 | Supabase TOTP, `aal2` on admin routes | **pending owner**; Story 1.4 is built behind the `AdminAuth` port and tested with fakes | Verify before the admin goes live |
 | 7 | Contact form mail: Resend account, EU region, sender domain, three variables, migration 0008 | **pending owner**; Story 6.4 stores every message and sends no mail until the variables are set | Before launch |
+| 8 | Legal review of the Privacy, Terms and About texts, the storage notice setting `STORAGE_NOTICE`, and a native read of the Urdu | **pending owner**; Story 6.5 ships drafts and shows the notice to everyone | Before launch (NFR-2.10) |
 
 Other pending owner steps (Vercel key scoping, a preview Supabase project, Urdu category names, running migrations 0001 to 0003) are in `docs/environments.md`.
 
@@ -103,3 +104,12 @@ Story 6.4 stores every contact message in `contact_message` and emails the owner
 4. In Vercel (production and preview), set the server-only variables `RESEND_API_KEY`, `MAIL_FROM` (for example `Visual Math <contact@mail.example.com>`, an address on the verified domain) and `CONTACT_TO` (the owner's inbox). None is prefixed `NEXT_PUBLIC_`; `.env.example` lists them.
 5. Send one message from the live Contact page and confirm it arrives with the visitor's address as Reply-To, and that `emailed` is true on its row.
 6. The daily job of Epic 7 must call `contact_purge()` (handled messages are kept 12 months, AD-17); the admin list of messages is Story 7.6.
+
+## 8. Legal review and the storage notice (pending owner)
+
+Story 6.5 ships the About, Privacy and Terms pages and the storage notice as drafts written from what the architecture records. They are not legal advice.
+
+1. Have the privacy and consumer-law review of NFR-2.10 read `/en/privacy` and `/en/terms` (and the Urdu pages) and correct them. Check especially: the data retention periods (12 months after handling, 1 hour for the limiter keys, 30 days for error notes), the named processors (Vercel, Supabase, Resend), and whether Resend's account and log residency allow the sentence "We store data in the European Union".
+2. Decide where the storage notice is required and set `STORAGE_NOTICE` in Vercel: `all` (the default, everyone sees it), `none`, or country codes such as `DE,FR,GB`. A visitor whose country is unknown always sees it. The country comes from Vercel's `x-vercel-ip-country` header.
+3. Have a native reader check the Urdu text of the three pages and the notice.
+4. If the review wants a refund or cancellation policy or other pages, they join the footer list in `features/legal/SiteFooter.tsx` (version 2 adds a refund policy, FR-12.3).

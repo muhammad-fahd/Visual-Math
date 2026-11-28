@@ -16,7 +16,7 @@ const QUESTIONS: readonly { id: string; link?: { key: string; to: string } }[] =
   { id: 'flat' },
   { id: 'mistake' },
   { id: 'contact', link: { key: 'contactLink', to: 'contact' } },
-  { id: 'track' },
+  { id: 'track', link: { key: 'trackLink', to: 'privacy' } },
 ];
 
 const link = 'inline-flex min-h-11 items-center text-link underline';

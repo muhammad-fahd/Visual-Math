@@ -217,6 +217,13 @@ Static pictures (Epic 3 goal): `static2D` in `src/features/scene/static2d.tsx` d
 - `server/mail` is the only code that talks to Resend. It never throws, makes no request when a variable is missing, never puts visitor text in the subject or the recipient, and sets Reply-To only to an address that passed `checkEmail` (no line breaks, so no header injection). The body is plain text.
 - A form validates a field when it is left, except when focus moves to the submit button (a message appearing there would push the button away between press and release and lose the click); the summary at the top appears only after a submit attempt.
 
+### Legal pages, storage notice and footer (Story 6.5, FR-12.3, FR-12.4, AD-17)
+
+- `STORAGE_ITEMS` in `lib/storage` is the one list of what the site keeps in the browser (the `vm-locale` cookie and the `vm.*` keys). The notice and the Privacy page render it through `StorageList`; `tests/unit/storage.test.ts` scans `src` and fails on a `vm.` key or a `setItem` key that is not on it. Adding a key means adding it to the list and writing its purpose in both languages.
+- The storage notice (`features/legal/StorageNotice`) sits in the page flow in the locale layout, is answered with one OK (`vm.notice`), and never stores anything before that except through the progress switch. Whether it shows is `STORAGE_NOTICE` (`all`, `none` or country codes; a mistyped value is `all`; an unknown country sees it) answered by `GET /api/notice`, which stores and logs nothing about the visitor. Pages stay static.
+- Playwright starts every test with `vm.notice` set (`playwright.config.ts`), so the notice only appears in `tests/e2e/legal.spec.ts`. Next prefetches the footer's links; tests that assert "no request" ignore GETs with `_rsc=`.
+- The About, Privacy and Terms texts are drafts from what the architecture records, not legal advice; the legal review (NFR-2.10) is an owner step in `docs/spikes.md`.
+
 ## Rules checked by later stories
 - Math is rendered only through `renderMath`; `dangerouslySetInnerHTML` only in `MathHtml` (AD-14).
 

@@ -548,7 +548,8 @@
     "homeLink": "Back to Home",
     "contactQ": "How can I contact you?",
     "contactA": "Use the Contact page. Write your message. Add an email only if you want an answer.",
-    "contactLink": "Open Contact"
+    "contactLink": "Open Contact",
+    "trackLink": "Read the Privacy page"
   },
   "contact": {
     "title": "Contact",
@@ -570,5 +571,102 @@
     "counter": "{n} of {max} characters",
     "honeypotLabel": "Leave this field empty",
     "homeLink": "Back to Home"
+  },
+  "about": {
+    "title": "About Visual Math",
+    "intro": "Math you can see and move.",
+    "whatTitle": "What it is",
+    "what1": "Visual Math teaches math through pictures you can move.",
+    "what2": "Open a topic, change the numbers, and watch the picture and the formulas change.",
+    "what3": "Each topic has steps and a worked example.",
+    "freeTitle": "Free, in two languages",
+    "free1": "Visual Math is free for now.",
+    "free2": "Every topic is in English and in Urdu.",
+    "moreTitle": "More",
+    "helpLink": "How to use a topic page",
+    "faqLink": "Common questions",
+    "contactLink": "Write to us",
+    "homeLink": "Back to Home"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "intro": "Visual Math does not ask who you are. There are no accounts.",
+    "deviceTitle": "On your device",
+    "device1": "Visual Math keeps a few things on your device. This is the full list.",
+    "device2": "Only the progress items are optional. You can turn progress off below.",
+    "serverTitle": "On our server",
+    "server1": "If you send a problem report, we keep the topic, the reason and your note. We keep it until we handle it, then 12 months.",
+    "server2": "If you send a contact message, we keep your message, your email if you gave one, and the language. We keep it until we handle it, then 12 months.",
+    "server3": "To slow down abuse, we keep a scrambled code made from your network address for one hour. It cannot be turned back into your address.",
+    "server4": "If something breaks, we keep a short error note for 30 days. It has no personal details.",
+    "neverTitle": "What we do not do",
+    "never1": "No ads. We do not sell your data.",
+    "never2": "We do not use trackers, third-party scripts or third-party fonts.",
+    "helpersTitle": "Who helps us run the site",
+    "helpers1": "We store data in the European Union.",
+    "helpers2": "The site runs on Vercel and the data is kept in Supabase.",
+    "helpers3": "Contact messages reach us by email through Resend.",
+    "choicesTitle": "Your choices",
+    "choices1": "Turn progress saving on or off here.",
+    "choices2": "To have a message or a report deleted, write to us on the Contact page. Tell us what you sent.",
+    "progressLink": "Open My progress",
+    "contactLink": "Open Contact",
+    "homeLink": "Back to Home"
+  },
+  "terms": {
+    "title": "Terms",
+    "intro": "These are the rules for using Visual Math.",
+    "useTitle": "Using Visual Math",
+    "use1": "Visual Math is free for now.",
+    "use2": "You do not need an account to use it.",
+    "accuracyTitle": "Accuracy",
+    "accuracy1": "We take care with every topic.",
+    "accuracy2": "A mistake can still happen.",
+    "accuracy3": "If you find one, press Report a problem on the topic.",
+    "promisesTitle": "No promises",
+    "promises1": "Visual Math is offered as it is.",
+    "promises2": "We cannot promise it is always available or has no errors.",
+    "fairTitle": "Fair use",
+    "fair1": "Please do not try to break the site or send spam.",
+    "fair2": "We may block a sender who does.",
+    "changesTitle": "Changes",
+    "changes1": "We may change these terms. This page always shows the current ones.",
+    "privacyLink": "Read the Privacy page",
+    "homeLink": "Back to Home"
+  },
+  "storage": {
+    "cookie": "cookie",
+    "localStorage": "browser storage",
+    "essential": "essential",
+    "optional": "optional",
+    "purpose": {
+      "language": "Remembers your language. It is set only when you press the language button. It lasts one year. It holds no personal data.",
+      "theme": "Remembers light or dark.",
+      "hint": "Remembers that you closed the picture tip.",
+      "tier": "Remembers if you chose the light picture or the 3D picture.",
+      "notice": "Remembers that you answered this notice.",
+      "progress": "Remembers which topics you viewed. It stays on this device.",
+      "progressOff": "Remembers that you turned progress saving off."
+    }
+  },
+  "notice": {
+    "label": "Storage on this device",
+    "title": "This site keeps a few things on your device.",
+    "switch": "Save my progress on this device",
+    "switchHelp": "Turn this off and the topics you viewed are removed.",
+    "ok": "OK",
+    "privacy": "Read the Privacy page",
+    "list": "What is stored"
+  },
+  "footer": {
+    "label": "Site pages",
+    "home": "Home",
+    "help": "Help",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "progress": "My progress",
+    "about": "About",
+    "privacy": "Privacy",
+    "terms": "Terms"
   }
 }

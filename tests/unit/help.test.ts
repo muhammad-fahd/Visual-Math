@@ -119,9 +119,8 @@ describe('the words', () => {
       expect(value, key).toMatch(/[؀-ۿ]/);
     }
   });
-  it('makes no claim the product does not keep: no "no cookies", no page that does not exist (About and Privacy come in Story 6.5)', () => {
+  it('makes no claim the product does not keep: no "no cookies", no page that does not exist (the legal pages exist since Story 6.5)', () => {
     const text = JSON.stringify([en.help, en.faq]).toLowerCase();
     expect(text).not.toContain('cookie');
-    expect(text).not.toContain('privacy');
   });
 });

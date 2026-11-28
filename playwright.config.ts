@@ -25,6 +25,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: { VM_HARNESS: '1' },
   },
-  use: { baseURL: 'http://localhost:3100' },
+  // Every test starts with the storage notice answered, so the rest of the suite keeps its layout; the notice tests clear it.
+  use: { baseURL: 'http://localhost:3100', storageState: { cookies: [], origins: [{ origin: 'http://localhost:3100', localStorage: [{ name: 'vm.notice', value: '1' }] }] } },
   projects,
 });
