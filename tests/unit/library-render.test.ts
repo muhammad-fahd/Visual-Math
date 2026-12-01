@@ -101,9 +101,9 @@ describe('the way back from a page that found nothing', () => {
 });
 
 describe('the viewed marks read from the device (hand-checked, no Zod)', () => {
-  const stored = (topics: unknown, v: unknown = 1) => JSON.stringify({ v, topics, last: 'a-topic' });
+  const stored = (topics: unknown, v: unknown = 1) => JSON.stringify({ v, topics, last: null });
   it('reads the ids of a valid value', () => {
-    expect([...viewedIds(stored({ 'geo-cone-volume': { viewedAt: '2026-11-28T00:00:00Z', lastStep: 2 }, 'alg-balance-scale': { viewedAt: 1764288000000 } }))].sort()).toEqual(['alg-balance-scale', 'geo-cone-volume']);
+    expect([...viewedIds(stored({ 'geo-cone-volume': { viewedAt: '2026-11-28T00:00:00Z', lastStep: 2 }, 'alg-balance-scale': { viewedAt: '2026-11-27T00:00:00Z', lastStep: 0 } }))].sort()).toEqual(['alg-balance-scale', 'geo-cone-volume']);
   });
   it.each([
     ['nothing stored', null],
@@ -111,6 +111,7 @@ describe('the viewed marks read from the device (hand-checked, no Zod)', () => {
     ['another version', stored({ a: { viewedAt: 'x' } }, 2)],
     ['topics as a list', stored([{ viewedAt: 'x' }])],
     ['an entry without a time', stored({ a: {} })],
+    ['an entry with a time as a number', stored({ a: { viewedAt: 1764288000000, lastStep: 0 } })],
     ['an entry that is text', stored({ a: 'viewed' })],
     ['the value is a number', '5'],
   ])('discards the whole value when it is %s', (_name, raw) => expect(viewedIds(raw as string | null).size).toBe(0));

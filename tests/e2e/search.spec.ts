@@ -30,7 +30,8 @@ test('typing searches after a pause, writes the address, and makes no request', 
   await expect(count(page)).toHaveText('11 topics found');
   const requests: string[] = [];
   page.on('request', (r) => {
-    if (['fetch', 'xhr'].includes(r.resourceType())) requests.push(r.url());
+    // Next prefetches the links it can see (a GET with `_rsc`, to this site, e.g. the footer's); a search must send nothing else.
+    if (['fetch', 'xhr'].includes(r.resourceType()) && !r.url().includes('_rsc=')) requests.push(r.url());
   });
   const field = page.getByRole('searchbox', { name: 'Search' });
   await field.pressSequentially('cone volume', { delay: 40 });
@@ -146,7 +147,7 @@ test('Urdu: right to left, Urdu names, and the same topic however the word is ty
 });
 
 test('a result opens the topic address, and the viewed mark shows for a viewed topic', async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('vm.progress.v1', JSON.stringify({ v: 1, topics: { 'geo-cone-volume': { viewedAt: '2026-11-28T00:00:00Z' } }, last: 'geo-cone-volume' })));
+  await page.addInitScript(() => window.localStorage.setItem('vm.progress.v1', JSON.stringify({ v: 1, topics: { 'geo-cone-volume': { viewedAt: '2026-11-28T00:00:00Z', lastStep: 0 } }, last: 'geo-cone-volume' })));
   await page.goto('/en/dev/search?q=cone');
   await expect(page.locator('[data-result="geo-cone-volume"] [data-viewed]')).toHaveText(/Viewed/);
   await expect(page.locator('[data-result="geo-cone-section"] [data-viewed]')).toHaveCount(0);

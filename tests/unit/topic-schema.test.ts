@@ -33,7 +33,7 @@ const mutated = (edit: (d: Record<string, any>) => void) => {
 
 describe('the worked example (topic-format section 6)', () => {
   it('is the same JSON as the document shows (one fixture, one source)', () => {
-    const doc = readFileSync('_bmad-output/planning-artifacts/architecture/architecture-Visual Math-2026-11-26/topic-format.md', 'utf8');
+    const doc = readFileSync('_bmad-output/planning-artifacts/architecture/architecture-Visual Math-2026-11-26/topic-format.md', 'utf8').split(String.fromCharCode(13)).join('');
     const section = doc.slice(doc.indexOf('## 6. Worked example'));
     const block = /```json\n([\s\S]*?)\n```/.exec(section)![1]!;
     expect(JSON.parse(block)).toEqual(example());

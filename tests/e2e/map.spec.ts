@@ -74,7 +74,7 @@ test('the picture does not trap the keyboard: Tab goes through the chips and the
 });
 
 test('a viewed topic is marked on the picture and in the list; others are not', async ({ page }) => {
-  await page.addInitScript(() => window.localStorage.setItem('vm.progress.v1', JSON.stringify({ v: 1, topics: { 'alg-solve-steps': { viewedAt: '2026-11-28T00:00:00Z' } }, last: 'alg-solve-steps' })));
+  await page.addInitScript(() => window.localStorage.setItem('vm.progress.v1', JSON.stringify({ v: 1, topics: { 'alg-solve-steps': { viewedAt: '2026-11-28T00:00:00Z', lastStep: 0 } }, last: 'alg-solve-steps' })));
   await page.goto('/en/dev/map?cat=algebra');
   await expect(page.locator('[data-map-node="alg-solve-steps"][data-viewed]')).toHaveCount(1);
   await expect(page.locator('[data-map-node="alg-balance-scale"][data-viewed]')).toHaveCount(0);

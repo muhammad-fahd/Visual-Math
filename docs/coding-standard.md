@@ -194,6 +194,42 @@ Static pictures (Epic 3 goal): `static2D` in `src/features/scene/static2d.tsx` d
 - `surface3d@1` is its own scene type. `lib/surface` is pure: it samples z = f(x, y) on a grid (6 to 32 cells), leaves holes where f is not a number, clamps z to the axes box and counts both, and builds a `SpaceModel`; the `space3d` renderers draw it, so `Space3D.tsx` stays the only file that imports three.
 - The expression has two variables, `x` and `y`, through `program.fn2`; the topic's parameters are the rest. It is data and never evaluated as code. The probe's slopes use `slopeAt` of `lib/graph` (central difference, no slope at a corner or a jump).
 
+## Progress on the device (FR-5.1 to 5.4, Story 6.1, AD-18)
+
+- One key, `vm.progress.v1`, read and written only by `features/progress`. `read.ts` checks the whole value by hand (no zod in the browser): any bad part, a `last` that names no topic, an id over 200 characters or more than 5000 topics discards all of it. Topic ids are kept in a `Map` and written with `Object.fromEntries`, so `__proto__` is data.
+- `store.ts` is the only writer: `markViewed` keeps the first `viewedAt` and updates `lastStep` and `last`; `clearProgress` deletes the key. Blocked or full storage is ignored. The same tab is told with the `vm-progress` window event. Story 6.5's "Save my progress on this device" switch goes in front of `markViewed`.
+- A topic is viewed on the first interaction with the scene (pointer or key in the picture, the wheel when the picture has focus or Ctrl is held, any parameter change) or when the visitor reaches the last step; an address with `?step=` does not count. Nothing in this feature calls the network; `tests/e2e/progress.spec.ts` records requests to prove it.
+
+### My progress page (Story 6.2)
+
+- `/{locale}/progress` is static: the server sends the published topics per category (`lib/progress` `buildProgressData`) and nothing about the visitor; the browser reads the device after hydration (`useProgress`, server snapshot null, so the first render says nothing about the device and is `aria-busy`). `groupProgress` ignores ids the catalog does not list and gives Continue only when `last` is listed.
+- "Save my progress on this device" is the flag `vm.progress.off` (`features/progress/setting.ts`). While it is set `markViewed` writes nothing; `setProgressOff(true)` also deletes the marks. Story 6.5's notice calls `setProgressOff` and adds no other storage logic.
+- New visitor pages join `PAGES` in `scripts/check-static-routes.mjs` and get a `dev/` harness page with the fixture catalog (the allowlist in `tests/unit/scene-frame-harness.test.ts` names each).
+
+### Help and FAQ (Story 6.3)
+
+- `/{locale}/help` and `/{locale}/faq` are static content pages in `features/help`: plain server components from messages (`help.*`, `faq.*`), no catalog, no storage, no network. They are listed in `PAGES` of `scripts/check-static-routes.mjs`. Add a page of this kind by adding its component, its route, its messages in both languages and its entry in `PAGES`.
+- Wording follows the voice rules: `tests/unit/help.test.ts` fails on an exclamation mark or an English sentence over 12 words, on a message that exists in one language only, on the words "cookie", "contact" or "privacy" (until 6.4 and 6.5 build those pages), and on a quoted button name that is no longer the real label. The pictures are inline SVG with theme tokens, `aria-hidden`, and never carry meaning the text lacks.
+
+### Contact form (Story 6.4, FR-12.2, AD-28)
+
+- `POST /api/contact` is limited first (`contact`, 3 per 10 minutes), reads a strict body, answers a filled honeypot or a fill time under 3 seconds with a quiet 204 and stores and sends nothing, cleans the text with `lib/contact`, stores through `contact_save`, and only then mails. The message is always stored before any mail; a mail failure (missing variable, Resend down, timeout) only leaves `emailed` false and never changes the answer.
+- `server/mail` is the only code that talks to Resend. It never throws, makes no request when a variable is missing, never puts visitor text in the subject or the recipient, and sets Reply-To only to an address that passed `checkEmail` (no line breaks, so no header injection). The body is plain text.
+- A form validates a field when it is left, except when focus moves to the submit button (a message appearing there would push the button away between press and release and lose the click); the summary at the top appears only after a submit attempt.
+
+### Legal pages, storage notice and footer (Story 6.5, FR-12.3, FR-12.4, AD-17)
+
+- `STORAGE_ITEMS` in `lib/storage` is the one list of what the site keeps in the browser (the `vm-locale` cookie and the `vm.*` keys). The notice and the Privacy page render it through `StorageList`; `tests/unit/storage.test.ts` scans `src` and fails on a `vm.` key or a `setItem` key that is not on it. Adding a key means adding it to the list and writing its purpose in both languages.
+- The storage notice (`features/legal/StorageNotice`) sits in the page flow in the locale layout, is answered with one OK (`vm.notice`), and never stores anything before that except through the progress switch. Whether it shows is `STORAGE_NOTICE` (`all`, `none` or country codes; a mistyped value is `all`; an unknown country sees it) answered by `GET /api/notice`, which stores and logs nothing about the visitor. Pages stay static.
+- Playwright starts every test with `vm.notice` set (`playwright.config.ts`), so the notice only appears in `tests/e2e/legal.spec.ts`. Next prefetches the footer's links; tests that assert "no request" ignore GETs with `_rsc=`.
+- The About, Privacy and Terms texts are drafts from what the architecture records, not legal advice; the legal review (NFR-2.10) is an owner step in `docs/spikes.md`.
+
+### Plans page and the waiting list (Story 6.6, FR-8.11)
+
+- `/{locale}/plans` says Visual Math is free for now (first sentence) and offers an optional waiting list. `POST /api/waitlist` follows the contact route: limited first, strict body, a filled honeypot or a fill time under 3 seconds is a quiet 204, consent must be the boolean `true`, the address must be one plain address. Only the address is stored (`waitlist`, written by `waitlist_join`, removed by `waitlist_remove`); no language, IP or consent flag. A repeat address is ignored by the database and answered like a first one, so the form cannot be used to find out who is on the list. No email is sent to the visitor.
+- The Privacy page names the waiting list (`privacy.server5`); a change to what the list keeps changes that sentence and the consent text together.
+- Forms check a field when it is left, but a check caused by a mouse or finger press waits until the press ends (`features/forms/useDeferredBlur`): a message appearing or going away under a field moves the next control between press and release and the click is lost. Use the hook in every form with blur validation.
+
 ## Rules checked by later stories
 - Math is rendered only through `renderMath`; `dangerouslySetInnerHTML` only in `MathHtml` (AD-14).
 

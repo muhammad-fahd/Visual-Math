@@ -6,6 +6,7 @@ import { getMessages, getTranslations } from 'next-intl/server';
 import { locale as rootLocale } from 'next/root-params';
 import { DEFAULT_LOCALE, LOCALES } from '../../i18n/locales';
 import { i18n } from '../../i18n/support';
+import { SiteFooter, StorageNotice } from '../../features/legal';
 import { PREPAINT_SCRIPT } from '../../lib/theme/prepaint';
 import '../globals.css';
 
@@ -36,7 +37,9 @@ export default async function LocaleLayout({ children }: { children: ReactNode }
       </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <StorageNotice />
           {children}
+          <SiteFooter />
         </NextIntlClientProvider>
       </body>
     </html>

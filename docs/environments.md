@@ -37,7 +37,7 @@ On Vercel, `VERCEL_ENV` is set by the platform and must agree with `APP_ENV`; a 
 
 1. In Vercel, scope `SUPABASE_SERVICE_ROLE_KEY` to **Production** only. A Supabase service-role key is a JWT for the `service_role` role and cannot be limited to one schema, so the realistic way to give Preview its own key is a **separate Supabase project** used only for previews (its own URL, anon key and service-role key, with `preview_*` schemas or `public`; if it holds only synthetic data the production guard is simply that it is another project). Code cannot tell which project a key belongs to; the Vercel scoping is the real guard (AD-24: a pull request never holds the production key). Check it once: a Preview deployment must fail to read production data.
 2. Turn off "automatic exposure of system environment variables" if it is on, and keep Auto Approval of private-repo committers off.
-3. Run `supabase/migrations/0001` to `0004` on the production project through the reviewed, manual-approval path.
+3. Run `supabase/migrations/0001` to `0009` (in order) on the production project through the reviewed, manual-approval path. The full deploy checklist is `docs/deploy.md`.
 4. After the first deploy, check on the live domain: `curl -I http://<domain>` redirects to `https://` (Vercel does this by default), and the HTTPS response carries `Strict-Transport-Security`. Point the external uptime monitor at `/api/health` (it answers 503 when the database is down).
 5. Have the Urdu category names in `0003_seed_categories.sql` checked (NFR-6.4). Renaming later is done in the admin (Story 7.5), not by editing the migration.
 

@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from 'react';
 import { PROGRESS_KEY, viewedIds } from './read';
+import { PROGRESS_EVENT } from './store';
 
 // The ids of the topics viewed on this device, for the marks on cards, search results and the learning map. The server
 // and the first client render see none, so every page is the same static HTML for everyone and the marks arrive after
@@ -9,7 +10,11 @@ import { PROGRESS_KEY, viewedIds } from './read';
 
 const subscribe = (notify: () => void) => {
   window.addEventListener('storage', notify);
-  return () => window.removeEventListener('storage', notify);
+  window.addEventListener(PROGRESS_EVENT, notify);
+  return () => {
+    window.removeEventListener('storage', notify);
+    window.removeEventListener(PROGRESS_EVENT, notify);
+  };
 };
 const read = (): string | null => {
   try {

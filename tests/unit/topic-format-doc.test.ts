@@ -133,7 +133,7 @@ function diff(generated: Table, documented: Table): string[] {
   return out;
 }
 
-const doc = readFileSync(DOC_PATH, 'utf8');
+const doc = readFileSync(DOC_PATH, 'utf8').split(String.fromCharCode(13)).join(''); // a Windows checkout has CRLF; the tests match on LF
 
 describe('the generated field table matches topic-format.md (AD-27)', () => {
   it('has no differences', () => {
