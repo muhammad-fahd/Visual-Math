@@ -15,11 +15,7 @@
     "comingSoon": "Topics are coming soon.",
     "categories": "Categories",
     "featured": "Featured topics",
-    "mapLink": "Learning map",
-    "progressLink": "My progress",
-    "helpLink": "Help",
-    "faqLink": "Questions and answers",
-    "contactLink": "Contact"
+    "mapLink": "Learning map"
   },
   "theme": {
     "label": "Theme",

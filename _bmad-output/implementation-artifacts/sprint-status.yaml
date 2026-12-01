@@ -474,7 +474,7 @@ action_items:
       links now that the footer carries them (keep Start, search, map) and give the
       footer the same width and left edge as the page content"
     owner: "Fahd"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-11-28.md"
   - id: "epic-6-retro-item-48-extract-the-shared-form-code-of-contactf"
     epic: 6
@@ -482,7 +482,7 @@ action_items:
       with links, honeypot, status line, fill wait, field markup) into features/forms
       before another form copies it"
     owner: "dev"
-    status: open
+    status: done
     ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-11-28.md"
   - id: "epic-6-retro-item-49-epic-7-acceptance-lines-daily-job-calls"
     epic: 6

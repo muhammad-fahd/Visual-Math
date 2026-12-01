@@ -258,9 +258,9 @@ test('Home and the FAQ link to the page; the page loads nothing from another sit
     if (!r.url().startsWith('http://localhost:3100') && !r.url().startsWith('data:')) foreign.push(r.url());
   });
   await page.goto('/en');
-  await expect(page.locator('[data-contact-link]')).toHaveAttribute('href', '/en/contact');
+  await expect(page.locator('[data-footer-link="contact"]')).toHaveAttribute('href', '/en/contact');
   await page.goto('/ur');
-  await expect(page.locator('[data-contact-link]')).toHaveAttribute('href', '/ur/contact');
+  await expect(page.locator('[data-footer-link="contact"]')).toHaveAttribute('href', '/ur/contact');
   await page.goto('/en/faq');
   await page.locator('[data-faq-item="contact"] summary').click();
   await page.getByRole('link', { name: 'Open Contact' }).click();

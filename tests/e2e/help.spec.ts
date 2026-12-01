@@ -70,13 +70,13 @@ test('the answers that point elsewhere link to pages that exist', async ({ page 
   await expect(page).toHaveURL(/\/en$/);
 });
 
-test('Home links to Help and the FAQ in both languages', async ({ page }) => {
+test('the Home footer links to Help and the FAQ in both languages', async ({ page }) => {
   await page.goto('/en');
-  await expect(page.locator('[data-help-link]')).toHaveAttribute('href', '/en/help');
-  await expect(page.locator('[data-faq-link]')).toHaveAttribute('href', '/en/faq');
+  await expect(page.locator('[data-footer-link="help"]')).toHaveAttribute('href', '/en/help');
+  await expect(page.locator('[data-footer-link="faq"]')).toHaveAttribute('href', '/en/faq');
   await page.goto('/ur');
-  await expect(page.locator('[data-help-link]')).toHaveAttribute('href', '/ur/help');
-  await expect(page.locator('[data-faq-link]')).toHaveText('سوال و جواب');
+  await expect(page.locator('[data-footer-link="help"]')).toHaveAttribute('href', '/ur/help');
+  await expect(page.locator('[data-footer-link="faq"]')).toHaveText('عمومی سوالات');
 });
 
 test.describe('without a script', () => {

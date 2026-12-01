@@ -47,6 +47,7 @@ describe('the frame harness is not part of the site', () => {
       [
         './content/fixtures/tree.json',
         './docs/coding-standard.md',
+        './docs/deploy.md',
         './docs/environments.md',
         './docs/spikes.md',
         './playwright.config.ts',

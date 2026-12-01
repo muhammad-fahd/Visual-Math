@@ -397,9 +397,9 @@ test('on a phone with viewed topics nothing overflows sideways', async ({ page }
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 });
 
-test('the real route and the Home link exist', async ({ page }) => {
+test('the real route and the footer link exist', async ({ page }) => {
   await page.goto('/en/progress');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('My progress');
   await page.goto('/en');
-  await expect(page.locator('[data-progress-link]')).toHaveAttribute('href', '/en/progress');
+  await expect(page.locator('[data-footer-link="progress"]')).toHaveAttribute('href', '/en/progress');
 });

@@ -162,7 +162,6 @@ describe('the page as server HTML', () => {
   it('in Urdu the heading is Urdu', () => expect(html('ur', data())).toContain(ur.progress.title));
   it('every new word exists in both languages', () => {
     expect(Object.keys(ur.progress).sort()).toEqual(Object.keys(en.progress).sort());
-    expect(typeof ur.home.progressLink).toBe('string');
     expect(Object.keys(ur.home).sort()).toEqual(Object.keys(en.home).sort());
   });
 });

@@ -19,7 +19,7 @@ export function SiteFooter() {
   const t = useTranslations('footer');
   const locale = useLocale();
   return (
-    <footer className="mx-auto mt-8 max-w-7xl border-t border-border p-4" data-site-footer="">
+    <footer className="mx-auto mt-8 max-w-4xl border-t border-border p-4" data-site-footer="">
       <nav aria-label={t('label')}>
         <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-1 p-0">
           {LINKS.map(({ id, to }) => (
